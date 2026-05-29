@@ -1,0 +1,52 @@
+/* === css/animations.css — 所有 @keyframes 动画 === */
+/* 加载顺序：第5位 */
+
+@keyframes pulse {
+    0%, 100% { opacity: 0.6; }
+    50%      { opacity: 1; transform: scale(1.3); }
+}
+
+@keyframes shimmer {
+    0%, 100% { opacity: 1; }
+    50%      { opacity: 0.82; }
+}
+
+@keyframes skeletonPulse {
+    0%, 100% { opacity: 0.3; }
+    50%      { opacity: 0.6; }
+}
+
+@keyframes toastIn {
+    from { opacity: 0; transform: translateX(-50%) translateY(-15px); }
+    to   { opacity: 1; transform: translateX(-50%) translateY(0); }
+}
+
+@keyframes toastOut {
+    from { opacity: 1; }
+    to   { opacity: 0; transform: translateX(-50%) translateY(-15px); }
+}
+
+/* ---- Loading Skeleton ---- */
+.loading-skeleton {
+    padding: 8px 0;
+}
+.skel-line {
+    height: 10px;
+    border-radius: 5px;
+    background: var(--border);
+    margin-bottom: 8px;
+    animation: skeletonPulse 1.5s ease-in-out infinite;
+}
+.skel-line--long   { width: 90%; animation-delay: 0s; }
+.skel-line--medium { width: 65%; animation-delay: 0.2s; }
+.skel-line--short  { width: 40%; animation-delay: 0.4s; }
+
+/* AI loading 状态下的 story-box 不显示 fallback 标记 */
+.story-box.ai-loading {
+    border-left-color: var(--blue) !important;
+}
+
+/* Fallback 剧情标记 */
+.story-box.fallback {
+    border-left-color: var(--peach) !important;
+}

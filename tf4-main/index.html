@@ -1,0 +1,476 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>🎀 TF四代出道备战模拟器 v26.0 · 动态站姐优化版</title>
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/layout.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/panels.css">
+    <link rel="stylesheet" href="css/animations.css">
+    <link rel="stylesheet" href="css/collapse.css">
+    <link rel="stylesheet" href="css/mobile.css">
+    <!-- 旧 style.css 保留兼容，后续可删除 -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="container">
+    <div class="signature">研发人@Welt · 有问题请通过<a data-action="openFeedback">📬意见箱</a>反馈</div>
+    <h1>🎀 TF四代出道备战模拟器 v26.0</h1>
+    <div class="timeline-bar" id="timeline-bar"><div class="phase-label">📅 <span id="phase-name">开局日常期</span> <span style="font-size:8px;color:var(--text-light);">(<span id="phase-date-range">2026.5.24</span>)</span></div><div class="phase-desc" id="phase-desc">日常训练·单回合3~5天</div><div class="timeline-progress-track"><div class="timeline-progress-fill" id="timeline-fill" style="width:0%;"></div></div><div class="phase-markers"><span id="marker-1">🌸开局</span><span id="marker-2">🔥暑期</span><span id="marker-3">🍂秋季</span><span id="marker-4">🎄年初</span><span id="marker-5">🌿春季</span><span id="marker-6">⚡冲刺</span><span id="marker-7">🎬出道</span><span id="marker-8">🏆成团</span></div></div>
+    <div id="phase-notification" class="hidden"></div>
+    <div class="top-bar" id="top-bar"><div class="pill-group"><span class="pill"><span class="dot-pink" id="mode-dot"></span><strong id="mode-label">单机模式</strong></span><span class="pill" id="quick-stats">📅2026/5/24|⚠️12|🔥18</span></div><div class="btn-row" id="top-bar-btns"><button class="btn-sm btn-lavender" data-action="topBar:feedback">📬反馈</button><button class="btn-sm btn-rose" data-action="topBar:personal">👤我的</button><button class="btn-sm btn-mint" data-action="topBar:gossip">📓八卦</button><button class="btn-sm btn-blue" data-action="topBar:ranking">📊排行</button><button class="btn-sm btn-lavender" data-action="topBar:target">🎯主攻</button><button class="btn-sm btn-rose" data-action="topBar:chat">💬私聊</button><button class="btn-sm btn-lavender" data-action="topBar:memories">📖回忆</button><button class="btn-sm btn-mint" data-action="topBar:save">💾存档</button><button class="btn-sm btn-blue" data-action="topBar:load">📂读档</button><button class="btn-sm btn-coral" data-action="topBar:reset">🔄重置</button></div></div>
+    <div class="ai-config-inline" id="ai-config-inline"><label><input type="checkbox" id="ai-mode-toggle">🤖AI驱动</label><span id="ai-status-text" style="font-size:9px;color:var(--text-light);">单机模式</span><span style="flex:1;"></span><span class="ai-expand-btn" id="ai-expand-btn" data-action="toggleAiExpand">⚙️展开配置</span><div class="ai-full-config" id="ai-full-config"><input type="password" id="api-key" placeholder="API Key" style="width:120px;"><input type="text" id="api-base" value="https://api.deepseek.com/v1" placeholder="Base URL" style="width:150px;"><input type="text" id="api-model" value="deepseek-chat" placeholder="Model" style="width:100px;"><input type="number" id="api-timeout" value="30" min="10" max="120" style="width:50px;"></div></div>
+    <div id="start-screen"><div class="story-box" style="border-left-color:var(--lavender);"><strong>📍2026年5月24日·时代峰峻日常训练基地</strong><br><br>陈奕恒💢生日(5.9)刚过，杨博文🐑6.1生日大屏预热中，杨涵博🍔6.8集资破纪录。<br><br><span style="color:var(--pink-dark);font-weight:600;">✨请选择你的初始宿命赛道：</span></div><div class="interactive-zone"><button class="opt-btn warm" data-action="confirmRole:随行助理">📢<strong>随行助理/工作人员</strong></button><button class="opt-btn neutral" data-action="confirmRole:物料导演">🎬<strong>物料导演/企估宣发</strong></button><button class="opt-btn special" data-action="showTrack:前线站姐">⚜️<strong>前线站姐</strong><small>(可选单人/CP站)</small></button><button class="opt-btn warm" data-action="showTrack:同校同学">🏫<strong>同校同学</strong><small>(选同班联络人)</small></button><button class="opt-btn risky" data-action="confirmRole:深度观察者">🕳️<strong>深度观察者</strong></button><button class="opt-btn neutral" data-action="showTraineeSelect">👤<strong>现役练习生</strong><small>(选一人主控)</small></button></div><div id="trainee-select-box" class="hidden" style="margin-top:5px;border-top:1px dashed #e8dce8;padding-top:5px;"><div style="margin-bottom:2px;color:var(--pink-dark);font-weight:700;font-size:10px;">👇选择主控练习生：</div><div id="trainee-buttons" class="select-list"></div></div><div id="track-detail-select" class="hidden" style="margin-top:8px;border-top:1px dashed #e8dce8;padding-top:8px;"><div id="track-detail-content"></div></div></div>
+    <div id="game-screen" class="hidden"><div id="story-display" class="story-box"><span class="scene-tag" id="scene-tag">序章</span><span id="story-content"></span></div><div class="quick-actions-panel" id="quick-actions-panel" data-collapse-panel="⚡ 快捷行动" data-collapse-color="mint"><button class="btn-sm btn-blue" data-action="quickAction:online_traffic">📱B.线上操盘</button><button class="btn-sm btn-lavender" data-action="quickAction:resource_exchange">🤝C.资源置换</button><button class="btn-sm btn-mint" data-action="quickAction:intel_share">📡F.情报共享</button><button class="btn-sm btn-coral" data-action="quickAction:pr_plan">🛡️G.公关预案</button><span style="font-size:8px;color:var(--text-light);padding-top:3px;">快捷行动</span></div><div id="options-display" class="interactive-zone"></div><div id="custom-action-zone" class="hidden" style="margin-top:2px;"><div style="font-size:9px;color:var(--pink-dark);font-weight:700;">✍️自由意志接入：</div><div class="custom-input-box"><input type="text" id="custom-action-text" placeholder="描述你想做的任意举动..."><button class="btn-sm btn-pink" id="custom-action-btn">🚀推演</button></div></div><button class="toggle-btn" data-action="toggleDataPanel">📊<span id="panel-toggle-text">查看后台规约大盘</span></button><div id="data-panel" class="hidden-panel hidden"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:3px;margin-bottom:4px;border-bottom:1px solid #f0e0ec;padding-bottom:3px;"><span id="current-date"></span><span id="global-risk"></span><span id="global-heat"></span></div><div id="master-status" style="margin-bottom:5px;color:var(--pink-dark);font-weight:700;font-size:9px;"></div><div style="font-weight:700;margin-bottom:2px;color:var(--lavender-dark);">💞队内实时CP：</div><div id="cp-display-box"></div><div style="font-weight:700;margin-top:5px;margin-bottom:2px;color:var(--blue-dark);">👥15人实时大盘：<span id="npc-page-label" class="npc-page-label hidden"></span></div><div id="npc-grid-wrapper" class="npc-grid-wrapper"><div id="npc-grid" class="grid"></div><div id="npc-page-dots" class="npc-page-dots hidden" aria-hidden="true"></div></div></div></div>
+    <div class="signature" style="margin-top:12px;border-top:1px dashed #e8dce8;padding-top:8px;">研发人@Welt · 有问题请通过<a data-action="openFeedback">📬意见箱</a>反馈 · 模拟器数据仅供娱乐</div>
+</div>
+<div id="modal-container"></div><div id="toast-container"></div>
+<div id="vue-app"></div>
+<script src="js/constants.js"></script>
+<script src="core.js"></script>
+<script src="js/state-manager.js"></script>
+<script src="js/gsm-adapter.js"></script>
+<script src="js/modal-manager.js"></script>
+<script src="js/event-bus.js"></script>
+<script src="js/ai-safety.js"></script>
+<script src="js/ui-render.js"></script>
+<script src="js/ui/dispatcher.js"></script>
+<script src="js/ui/update-pipeline.js"></script>
+<script src="js/ui/global-delegate.js"></script>
+<script src="js/ui/renderTopBar.js"></script>
+<script src="js/ui/renderNPC.js"></script>
+<script src="js/ui/renderCP.js"></script>
+<script src="js/ui/renderTimeline.js"></script>
+<script src="js/save-manager.js"></script>
+<script src="js/npc-system.js"></script>
+<script src="js/stat-system.js"></script>
+<script src="js/state-snapshot.js"></script>
+<script src="js/events/registry.js"></script>
+<script src="js/events/engine.js"></script>
+<script src="js/events/trainee/index.js"></script>
+<script src="js/events/staff/index.js"></script>
+<script src="js/events/fansite/index.js"></script>
+<script src="js/events/school/index.js"></script>
+<script src="js/events/observer/index.js"></script>
+<script src="js/events/common/index.js"></script>
+<script src="js/events/crisis/index.js"></script>
+<script src="js/events/cp/index.js"></script>
+<script src="js/ai-protocol.js"></script>
+<script src="js/ai/request-manager.js"></script>
+<script src="js/ai/fallback.js"></script>
+<script src="js/ai/round-pipeline.js"></script>
+<script src="js/ai-director.js"></script>
+<script src="js/ai-state-machine.js"></script>
+<script src="js/npc-memory.js"></script>
+<script src="js/game-engine.js"></script>
+<script src="js/collapse-panel.js"></script>
+<script src="js/debug-monitor.js"></script>
+<script src="js/ai-behavior-system.js"></script>
+<script src="js/behavior-narrator.js"></script>
+<script src="js/ai-stabilizer.js"></script>
+<script src="js/ai-relationship-engine.js"></script>
+<script src="js/ai-test-runner.js"></script>
+<!-- Vue3 入口仅 Vite 开发模式使用（传统script架构下禁用） -->
+<script>
+// import.meta 在非module script中是语法错误，已移除
+// 如需Vue开发模式，请使用 npx vite 启动
+</script>
+<script>
+/// <reference path="js/types.d.ts" />
+// ==================== AI配置 + 粉丝NPC ====================
+function toggleAiExpand(){const c=document.getElementById('ai-full-config');c.classList.toggle('show');document.getElementById('ai-expand-btn').textContent=c.classList.contains('show')?'⚙️收起':'⚙️展开';}
+function toggleAiMode(){gameState.isAiMode=document.getElementById('ai-mode-toggle').checked;validateApiConfig();const st=document.getElementById('ai-status-text');const md=document.getElementById('mode-dot');const ml=document.getElementById('mode-label');const customZone=document.getElementById('custom-action-zone');if(gameState.isAiMode&&gameState.aiConfigured){st.textContent='🟢 AI已激活';st.style.color='var(--mint-dark)';md.className='dot-blue';ml.textContent='AI模式';if(gameState.identityType)customZone.classList.remove('hidden');showToast('🤖 AI驱动模式已开启',2000);}else if(gameState.isAiMode&&!gameState.aiConfigured){st.textContent='🟡 待配置';st.style.color='#e8a040';md.className='dot-pink';ml.textContent='AI(未配置)';customZone.classList.add('hidden');showToast('⚠️ 请先配置API密钥',2500);}else{st.textContent='📋 单机模式';st.style.color='var(--text-light)';md.className='dot-pink';ml.textContent='单机模式';customZone.classList.add('hidden');showToast('📋 已切换为单机模式',2000);}}
+function validateApiConfig(){const k=document.getElementById('api-key').value.trim();const b=document.getElementById('api-base').value.trim();const m=document.getElementById('api-model').value.trim();gameState.aiConfigured=!!(k&&b&&m);return gameState.aiConfigured;}
+// ==================== 统一 AI 服务 ====================
+const AIService={_getConfig(){const base=(document.getElementById('api-base')?.value||'').trim();const key=(document.getElementById('api-key')?.value||'').trim();const model=(document.getElementById('api-model')?.value||'deepseek-chat').trim();const timeoutSec=Math.max(10,parseInt(document.getElementById('api-timeout')?.value,10)||30);if(!base||!key)throw new Error('AI 未配置或 API 信息缺失');return{base,key,model,timeoutSec};},async _request(messages,opts={}){const cfg=this._getConfig();const{maxTokens=600,temperature=0.8,timeoutSec=cfg.timeoutSec,maxRetries=0}=opts;let lastErr=null;for(let attempt=0;attempt<=maxRetries;attempt++){const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),timeoutSec*1000);try{const resp=await fetch(cfg.base.replace(/\/+$/,'')+'/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+cfg.key},body:JSON.stringify({model:cfg.model,messages,temperature,max_tokens:maxTokens}),signal:controller.signal});if(!resp.ok){const errBody=await resp.text().catch(()=>resp.statusText);throw new Error(`AI HTTP ${resp.status}: ${errBody.slice(0,200)}`);}const data=await resp.json();const text=data?.choices?.[0]?.message?.content?.trim();if(!text){throw new Error('AI 返回内容为空');}return text;}catch(e){lastErr=e;clearTimeout(timer);if(e.name==='AbortError'){lastErr=new Error(`AI 请求超时 (${timeoutSec}s)`);}if(attempt>=maxRetries)throw lastErr;console.warn(`AIService retry ${attempt+1}/${maxRetries}:`,lastErr.message);await new Promise(r=>setTimeout(r,1000*(attempt+1)));}}throw lastErr;},async plot(availableActions=[]){const sysPrompt=buildRichAIPrompt(availableActions);const userMsg='<player_input>\n请生成这一轮的剧情叙事。\n</player_input>';const text=await this._request([{role:'system',content:sysPrompt},{role:'user',content:userMsg}],{maxTokens:600,temperature:0.8,maxRetries:1});return stripAIJson(text);},async chatReply(npc,playerText){const safeText=String(playerText||'').slice(0,400);const history=gameState.chatHistory[npc.id]||[];const recentHistory=history.slice(-6).map(h=>`${h.role==='npc'?npc.name:'玩家'}:${h.text}`).join('\n');const sysPrompt=PROMPT.chatNpcRules(npc)+`\n<chat_history>\n${recentHistory}\n</chat_history>`;const userMsg=`<player_input>\n${safeText}\n</player_input>`;const text=await this._request([{role:'system',content:sysPrompt},{role:'user',content:userMsg}],{maxTokens:300,temperature:0.7,timeoutSec:15,maxRetries:0});return text.replace(/师弟/g,'师兄');}};
+// getFansiteNPCs → js/npc-system.js
+// ==================== 八卦记录本 ====================
+function addGossip(title,content,source,relatedNpcs){gameState.gossipLog.push({id:gameState.gossipLog.length+1,title,content,source,relatedNpcs:relatedNpcs||[],date:gameState.date.toLocaleDateString('zh-CN'),confirmed:null,notes:''});showToast('📓新情报已记录！',2500);}
+function openGossipLog(){if(!gameState.identityType){showToast('请先开始游戏~',2000);return;}let h='<div style="max-height:55vh;overflow-y:auto;"><div style="font-weight:700;color:var(--pink-dark);">📓八卦记录本</div>';if(gameState.gossipLog.length===0){h+='<div style="text-align:center;color:var(--text-light);padding:20px;">📭空的</div>';}else{gameState.gossipLog.forEach((g,i)=>{const st=g.confirmed===true?'✅':g.confirmed===false?'❌':'❓';h+=`<div class="memory-item" data-action="viewGossipDetail" data-idx="${i}">#${i+1} ${st} ${escapeHtml(g.title)}<br><small>${escapeHtml(g.date)}|涉及:${escapeHtml((g.relatedNpcs||[]).join(',')||'无')}</small></div>`;});}h+='</div>';openModal('📓八卦记录本',h);}
+function viewGossipDetail(i){const g=gameState.gossipLog[i];if(!g)return;let h=`<div style="line-height:1.8;"><strong>📌${g.title}</strong><br>📅${g.date}|来源:${g.source}<br>👥涉及:${(g.relatedNpcs||[]).join(',')||'无'}<br><br><strong>内容：</strong>${g.content}<br><br><strong>状态：</strong>${g.confirmed===true?'✅已确认':g.confirmed===false?'❌假消息':'❓待验证'}<br><strong>备注：</strong>${g.notes||'无'}</div>`;h+=`<button class="btn-sm btn-mint" style="margin:3px;" data-action="verifyGossip" data-idx="${i}" data-value="true">✅标记为真</button>`;h+=`<button class="btn-sm btn-coral" style="margin:3px;" data-action="verifyGossip" data-idx="${i}" data-value="false">❌标记为假</button>`;h+=`<button class="btn-sm btn-blue" style="margin:3px;" data-action="editGossipNotes" data-idx="${i}">📝备注</button>`;if(g.confirmed===true){h+=`<button class="btn-sm btn-lavender" style="margin:3px;" data-action="shareGossip" data-idx="${i}">📡共享</button>`;h+=`<button class="btn-sm btn-rose" style="margin:3px;" data-action="leakGossip" data-idx="${i}">📱爆料</button>`;}h+=`<button class="opt-btn neutral" style="margin-top:6px;" data-action="closeModalOpenGossipLog">↩️返回</button>`;closeModal(document.querySelector('.modal-overlay'));openModal(`📓情报#${i+1}`,h);}
+function verifyGossip(i,isTrue){gameState.gossipLog[i].confirmed=isTrue;closeModal(document.querySelector('.modal-overlay'));showToast(isTrue?'✅已标记为真':'❌已标记为假',2000);viewGossipDetail(i);}
+function editGossipNotes(i){const notes=prompt('添加备注：',gameState.gossipLog[i].notes||'');if(notes!==null){gameState.gossipLog[i].notes=notes;closeModal(document.querySelector('.modal-overlay'));viewGossipDetail(i);}}
+function shareGossip(i){const g=gameState.gossipLog[i];if(!g||g.confirmed!==true){showToast('只能共享已确认情报~',2000);return;}const rn=gameState.npcs[Math.floor(Math.random()*gameState.npcs.length)];const ni=`从情报交换中得知：${rn.emoji}${rn.name}近期有新的训练动向。`;addGossip(`交换情报-关于${rn.name}`,ni,'情报共享',[rn.name]);gameState.globalRisk=clamp(gameState.globalRisk+2,0,100);showToast('📡情报已共享！获得新情报',2500);closeModal(document.querySelector('.modal-overlay'));viewGossipDetail(i);}
+// ==================== 爆料系统 ====================
+function leakGossip(i){const g=gameState.gossipLog[i];if(!g||g.confirmed!==true){showToast('只能爆料已确认情报~',2000);return;}let severity=1;let severityLabel='🟢 普通';const content=g.content+(g.title||'');const criticalKeywords=['退团','退出','解约','离开','恋爱','恋情','女友','私联','吸烟','喝酒','打架','警察','违法'];const highKeywords=['不满','抱怨','内讧','争吵','排挤','霸凌','不公平','偏袒','黑幕','暗箱'];const mediumKeywords=['关系不好','镜头','资源','排名','换位','调整','变动','内幕','内部消息'];for(const kw of criticalKeywords){if(content.includes(kw)){severity=4;severityLabel='🔴 极严重';break;}}if(severity<4){for(const kw of highKeywords){if(content.includes(kw)){severity=3;severityLabel='🟠 严重';break;}}}if(severity<3){for(const kw of mediumKeywords){if(content.includes(kw)){severity=2;severityLabel='🟡 中等';break;}}}const peopleCount=(g.relatedNpcs||[]).length;if(peopleCount>=3)severity+=1;let heatChange=0,riskChange=0,description='';switch(severity){case 1:heatChange=3+Math.floor(Math.random()*4);riskChange=1+Math.floor(Math.random()*3);description='📱普通爆料发布成功！帖子在论坛上有一些讨论，但很快被新内容淹没。';break;case 2:heatChange=6+Math.floor(Math.random()*5);riskChange=3+Math.floor(Math.random()*4);description='📱这条爆料引起了不小的关注！评论区已经开始热议，多个粉丝群都在转发。';break;case 3:heatChange=10+Math.floor(Math.random()*6);riskChange=6+Math.floor(Math.random()*5);description='📱爆料内容引发了轩然大波！粉丝们炸开了锅，营销号也开始跟进。公司可能会追查爆料来源。';break;case 4:heatChange=15+Math.floor(Math.random()*8);riskChange=10+Math.floor(Math.random()*7);description='🚨这条爆料震动了整个粉圈！热搜词条已经出现，各大娱乐号都在转发。公司肯定会全力追查泄密源头！';break;case 5:heatChange=20+Math.floor(Math.random()*10);riskChange=15+Math.floor(Math.random()*8);description='🚨🚨涉及多人的重大爆料！整个饭圈都在讨论这件事。热搜已经冲上前排，公司高层已经介入调查。你的处境非常危险！';break;default:heatChange=3;riskChange=1;description='📱爆料已发布。';}const hasHighRank=(g.relatedNpcs||[]).some(name=>{const npc=gameState.npcs.find(n=>n.name===name);return npc&&npc.popularity>=50;});if(hasHighRank){heatChange+=3;riskChange+=2;description+='\n\n⚠️涉及高位圈成员，影响进一步扩大！';}gameState.globalHeat=clamp(gameState.globalHeat+heatChange,0,100);gameState.globalRisk=clamp(gameState.globalRisk+riskChange,0,100);if(severity>=3){(g.relatedNpcs||[]).forEach(name=>{const npc=gameState.npcs.find(n=>n.name===name);if(npc){applyVinegarStatus(npc,5);}});}if(severity>=4){queueEvent('🚨重大爆料',`你爆料的关于${(g.relatedNpcs||[]).join('、')}的内容引发了巨大震动！\n\n热度+${heatChange}，风险+${riskChange}\n\n公司已开始追查泄密源头。`);}const resultHtml=`<div style="line-height:1.8;"><strong>📱爆料结果</strong><br><span style="color:var(--coral-dark);">严重级别：${escapeHtml(severityLabel)}</span><br><span>涉及人数：${peopleCount}人</span>${hasHighRank?'<br><span style="color:var(--coral-dark);">⚠️涉及高位圈</span>':''}<br><br>${escapeHtml(description)}<br><br><strong>数值变化：</strong><br>舆论热度：+${heatChange}（当前：${gameState.globalHeat}/100）<br>掉马风险：+${riskChange}（当前：${gameState.globalRisk}/100）${severity>=3?'<br><br><span style="color:var(--coral-dark);">⚠️涉及成员醋意值上升</span>':''}</div>`;closeModal(document.querySelector('.modal-overlay'));renderTopBar();updateQuickStats();openModal('📱爆料结果',resultHtml+`<button class="opt-btn neutral" style="margin-top:8px;" data-action="closeModal">关闭</button>`);showToast(`📱已爆料！热度+${heatChange}，风险+${riskChange}`,3000);}
+// ==================== 回忆系统 ====================
+function openMemories(){if(gameState.eventLog.length===0){showToast('还没有剧情记录哦~',3000);return;}let h='<div style="max-height:55vh;overflow-y:auto;">';gameState.eventLog.forEach((l,i)=>{h+=`<div class="memory-item" data-action="jumpToMemory" data-idx="${i}">第${escapeHtml(l.round)}轮 ${escapeHtml(l.date)}<br>${escapeHtml(l.summary)}</div>`;});h+='</div>';openModal('📖剧情回忆录',h);}
+function jumpToMemory(i){const l=gameState.eventLog[i];if(!l)return;let h=`<div style="font-size:12px;line-height:1.8;">${textToHtml(l.fullText||l.summary)}</div><div style="margin-top:6px;font-size:10px;color:var(--text-light);">📅${escapeHtml(l.date)}|🏷️${escapeHtml(l.phase||'')}</div>`;if(l.changes&&l.changes.length>0){h+='<div style="margin-top:6px;font-weight:700;color:var(--pink-dark);">📊该轮数值变化：</div>';l.changes.forEach(c=>{h+=`<div style="font-size:10px;padding-left:6px;">${escapeHtml(c.emoji)}${escapeHtml(c.name)}：${escapeHtml(c.detail)} <small style="color:var(--text-light);">(${escapeHtml(c.reason||'剧情发展')})</small></div>`;});}openModal(`📖第${l.round}轮回忆`,h);}
+// ==================== 个人信息 + 排行榜 ====================
+function openPersonalPage(){if(!gameState.identityType){showToast('请先开始游戏~',2000);return;}let h=`<div style="font-weight:700;color:var(--pink-dark);margin-bottom:6px;">👤个人信息</div><strong>身份：</strong>${gameState.identityType}<br><strong>名称：</strong>${gameState.masterName}<br><strong>日期：</strong>${gameState.date.toLocaleDateString('zh-CN')}<br><br><strong>属性面板：</strong><br>`;for(const k in gameState.playerAttributes)h+=`<span style="background:var(--pink-light);padding:1px 6px;border-radius:6px;margin:1px;font-size:9px;">${k}:${gameState.playerAttributes[k]}</span>`;h+=`<br><br><button class="btn-sm btn-blue" data-action="closeModalOpenRankingBoard">📊查看排行榜</button><button class="btn-sm btn-mint" data-action="closeModalOpenGossipLog">📓八卦记录本</button><br><br><button class="opt-btn neutral" data-action="closeModal">关闭</button>`;openModal('👤个人信息',h);}
+function openRankingBoard(){if(!gameState.identityType){showToast('请先开始游戏~',2000);return;}let h='<div style="font-weight:700;color:var(--blue-dark);margin-bottom:4px;">📊综合实力排行榜</div><div style="display:flex;gap:3px;flex-wrap:wrap;margin-bottom:6px;">';[{key:'avg',label:'📊综合'},{key:'voice',label:'🎤声乐'},{key:'dance',label:'💃舞蹈'},{key:'rap',label:'🎵说唱'},{key:'expr',label:'🎭表现力'},{key:'popularity',label:'📈人气'}].forEach(c=>{h+=`<button class="btn-sm btn-blue" data-action="renderRankingTable" data-key="${c.key}">${c.label}</button>`;});h+='</div><div id="ranking-table-container" style="overflow-x:auto;"></div>';openModal('📊排行榜',h);setTimeout(()=>renderRankingTable('avg'),100);}
+function renderRankingTable(sortBy){window._currentRankSort=sortBy;const list=[...gameState.npcs];if(sortBy==='avg'){list.sort((a,b)=>{const aa=(a.voice+a.dance+a.rap+a.expr+a.popularity)/5;const bb=(b.voice+b.dance+b.rap+b.expr+b.popularity)/5;return bb-aa;});}else{list.sort((a,b)=>(b[sortBy]||0)-(a[sortBy]||0));}let th='<table><thead><tr style="background:var(--lavender-light);"><th>#</th><th>成员</th><th>年龄</th><th>定位</th><th>室友</th><th>🎤</th><th>💃</th><th>🎵</th><th>🎭</th><th>📈</th><th>📊</th><th>状态</th></tr></thead><tbody>';list.forEach((n,i)=>{const avg=((n.voice+n.dance+n.rap+n.expr+n.popularity)/5).toFixed(1);const isMaster=n.isMaster||(gameState.identityType==='现役练习生'&&n.name===gameState.masterName);const rc=isMaster?'var(--mint-light)':(i<5?'var(--pink-light)':i<10?'var(--peach-light)':'var(--blue-light)');th+=`<tr style="background:${rc};cursor:pointer;${isMaster?'font-weight:700;':''}" data-action="showNPCDetailFromRanking" data-npc-id="${n.id}"><td><strong>#${i+1}${isMaster?'⭐':''}</strong></td><td>${escapeHtml(n.emoji)}${escapeHtml(n.name)}${isMaster?'(你)':''}</td><td>${escapeHtml(n.age)}</td><td>${escapeHtml(n.focus)}</td><td>${escapeHtml(n.room||'单间')}</td><td>${escapeHtml(n.voice)}</td><td>${escapeHtml(n.dance)}</td><td>${escapeHtml(n.rap)}</td><td>${escapeHtml(n.expr)}</td><td>${escapeHtml(n.popularity)}</td><td style="font-weight:700;">${escapeHtml(avg)}</td><td>${escapeHtml(n.status)}</td></tr>`;});th+='</tbody></table>';document.getElementById('ranking-table-container').innerHTML=th;}
+function showNPCDetailFromRanking(npcId){const n=gameState.npcs.find(x=>x.id===npcId);if(!n)return;const avg=((n.voice+n.dance+n.rap+n.expr+n.popularity)/5).toFixed(1);let h=`<div style="line-height:1.8;"><strong>${escapeHtml(n.emoji)}${escapeHtml(n.name)}</strong>(${escapeHtml(n.age)}岁)<br>📌${escapeHtml(n.focus)}|分组:${escapeHtml(n.group)}<br>🎂${escapeHtml(n.birthday)}<br>🏠室友:${escapeHtml(n.room||'单间')}<br>💬${escapeHtml(n.personality)}<br><br>📊能力：🎤${escapeHtml(n.voice)}|💃${escapeHtml(n.dance)}|🎵${escapeHtml(n.rap)}|🎭${escapeHtml(n.expr)}|📈${escapeHtml(n.popularity)}|📊${escapeHtml(avg)}<br>❤️关系：🤝好感值:${escapeHtml(n.friend)}|💘${escapeHtml(n.love||0)}|🍋${escapeHtml(n.vinegar||0)}|🧠${escapeHtml(n.status)}`;if(n.cpWith)h+=`<br>💞CP:${escapeHtml(n.cpWith)}(${escapeHtml(n.cpLove)}/100)`;h+=`</div><button class="opt-btn neutral" style="margin-top:6px;" data-action="closeModalOpenRankingBoard">↩️返回</button>`;closeModal(document.querySelector('.modal-overlay'));openModal(`👤${n.emoji}${n.name}`,h);}
+// ==================== 重大事件弹窗 ====================
+function queueEvent(title,content){gameState.pendingEvents.push({title,content});}
+function showNextEvent(){if(gameState.pendingEvents.length===0)return;const ev=gameState.pendingEvents.shift();openModal(ev.title,`<div style="line-height:1.8;">${textToHtml(ev.content)}</div><button class="opt-btn neutral" style="margin-top:8px;" data-action="showNextEvent">关闭</button>`); }
+// ==================== 意见箱 ====================
+function openFeedbackBox(){let h=`<div style="font-weight:700;color:var(--pink-dark);margin-bottom:8px;">📬意见箱</div><div style="font-size:10px;color:var(--text-light);margin-bottom:10px;">欢迎反馈任何问题、建议或bug！</div><input type="email" id="feedback-email" placeholder="你的邮箱（必填）" style="width:100%;padding:6px;border:1px solid #e8dce8;border-radius:8px;font-size:10px;margin-bottom:6px;"><select id="feedback-type" style="width:100%;padding:6px;border:1px solid #e8dce8;border-radius:8px;font-size:10px;margin-bottom:6px;"><option value="bug">🐛Bug反馈</option><option value="suggestion">💡功能建议</option><option value="content">📝剧情/内容问题</option><option value="other">📋其他</option></select><textarea id="feedback-content" placeholder="请详细描述..." style="width:100%;height:80px;padding:6px;border:1px solid #e8dce8;border-radius:8px;font-size:10px;margin-bottom:6px;"></textarea><div style="display:flex;gap:6px;"><button class="btn-sm btn-pink" data-action="submitFeedback" style="flex:1;">📨发送反馈</button><button class="btn-sm" style="background:#f0f0f0;flex:1;" data-action="closeModal">取消</button></div><div style="font-size:8px;color:var(--text-light);margin-top:8px;text-align:center;">反馈将发送至：xr121628@gmail.com</div>`;openModal('📬意见箱',h);}
+async function submitFeedback(){const email=document.getElementById('feedback-email')?.value.trim();const type=document.getElementById('feedback-type')?.value||'other';const content=document.getElementById('feedback-content')?.value.trim();if(!email||!content){showToast('请填写完整信息~',2000);return;}const typeLabels={bug:'🐛Bug反馈',suggestion:'💡功能建议',content:'📝剧情/内容问题',other:'📋其他'};try{const response=await fetch('https://formspree.io/f/mdajwnky',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,type:typeLabels[type],content,gameVersion:'v26.0',playerIdentity:gameState.identityType||'未开始',playerRound:gameState.roundCount||0})});if(response.ok){closeModal(document.querySelector('.modal-overlay'));showToast('📨反馈发送成功！感谢你的反馈~',3000);}else{throw new Error('fail');}}catch(e){console.error('submitFeedback failed:',e);const subject=`[TF四代模拟器反馈]${typeLabels[type]}`;const body=`玩家邮箱：${email}\n类型：${typeLabels[type]}\n\n${content}`;const mailto=`mailto:xr121628@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;window.open(mailto,'_blank');closeModal(document.querySelector('.modal-overlay'));showToast('📨已打开邮件客户端~',3000);}}
+// ==================== 角色确认系统 ====================
+function confirmRoleSelect(type,name='',subType=''){const configs={'随行助理':{emoji:'📢',desc:'作为随行助理，你将负责练习生们的日常起居和训练安排。\n\n• 掌握一手行程信息\n• 与练习生近距离接触\n• 需平衡工作与私心',risk:12,heat:18},'物料导演':{emoji:'🎬',desc:'作为物料导演，你手握镜头分配和企划方向的话语权。\n\n• 决定物料内容和剪辑方向\n• 影响练习生的曝光度\n• 需应对粉丝舆论压力',risk:12,heat:18},'深度观察者':{emoji:'🕳️',desc:'作为深度观察者，你从公开信息中整理和分析练习生动态。\n\n• 保持理智克制的距离\n• 收集与比对公开情报\n• 避免私联、避免越界、遵守法律边界',risk:25,heat:10}};const cfg=configs[type];if(!cfg)return;let h=`<div style="text-align:center;line-height:2;"><div style="font-size:28px;">${cfg.emoji}</div><div style="font-weight:700;font-size:14px;color:var(--pink-dark);">${type}</div><div style="font-size:10px;color:var(--text-light);white-space:pre-line;text-align:left;padding:8px;background:var(--lavender-light);border-radius:8px;margin:8px 0;">${cfg.desc}</div><div style="font-size:9px;color:var(--text-light);">初始风险:${cfg.risk} | 初始热度:${cfg.heat}</div><div style="margin-top:8px;font-weight:700;color:var(--pink-dark);">确定选择此赛道吗？</div></div><div style="display:flex;gap:6px;margin-top:10px;"><button class="opt-btn warm" style="flex:1;" data-action="initGame" data-type="${type}" data-name="${name}" data-subtype="${subType}">✅ 确定</button><button class="opt-btn neutral" style="flex:1;" data-action="closeModal">↩️ 返回</button></div>`;openModal('🎯 确认赛道选择',h);}
+function confirmTraineeSelect(trainee){const avg=((trainee.voice+trainee.dance+trainee.rap+trainee.expr+trainee.popularity)/5).toFixed(1);let h=`<div style="text-align:center;line-height:2;"><div style="font-size:24px;">${trainee.emoji}</div><div style="font-weight:700;font-size:14px;">${trainee.name}</div><div style="font-size:10px;color:var(--text-light);">${trainee.focus} · ${trainee.group}</div><div style="font-size:9px;color:var(--text-light);margin-top:4px;">🎂${trainee.birthday} · ${trainee.age}岁</div><div style="background:var(--lavender-light);padding:4px;border-radius:6px;margin:6px 0;font-size:9px;">🎤${trainee.voice} 💃${trainee.dance} 🎵${trainee.rap} 🎭${trainee.expr} 📈${trainee.popularity} | 📊${avg}</div><div style="font-size:9px;color:var(--text-light);">${trainee.personality}</div><div style="margin-top:8px;font-weight:700;color:var(--pink-dark);">确定以「${trainee.name}」身份开始游戏吗？</div></div><div style="display:flex;gap:6px;margin-top:10px;"><button class="opt-btn warm" style="flex:1;" data-action="initGame" data-type="现役练习生" data-name="${trainee.name}">✅ 确定</button><button class="opt-btn neutral" style="flex:1;" data-action="closeModal">↩️ 返回</button></div>`;openModal('👤 确认角色选择',h);}
+function confirmFansiteSelect(trainee){let h=`<div style="text-align:center;line-height:2;"><div style="font-weight:700;font-size:14px;">📸 ${trainee.emoji} ${trainee.name}</div><div style="font-size:10px;color:var(--text-light);">作为唯粉站姐，你的镜头将只追随他一人</div><div style="margin-top:8px;font-weight:700;color:var(--pink-dark);">确定选择「${trainee.name}」吗？</div></div><div style="display:flex;gap:6px;margin-top:10px;"><button class="opt-btn special" style="flex:1;" data-action="initGame" data-type="前线站姐" data-name="${trainee.name}" data-subtype="single">✅ 确定</button><button class="opt-btn neutral" style="flex:1;" data-action="closeModal">↩️ 返回</button></div>`;openModal('📸 确认站姐选择',h);}
+function confirmClassmateSelect(traineeId){const t=ORIGINAL_TRAINEES.find(x=>x.id===traineeId);if(!t)return;let h=`<div style="text-align:center;line-height:2;"><div style="font-size:24px;">${t.emoji}</div><div style="font-weight:700;font-size:14px;">${t.name}</div><div style="font-size:10px;color:var(--text-light);">作为同班同学，你将看到TA不同于舞台的另一面</div><div style="margin-top:8px;font-weight:700;color:var(--pink-dark);">确定选择「${t.name}」作为同班联络人吗？</div></div><div style="display:flex;gap:6px;margin-top:10px;"><button class="opt-btn warm" style="flex:1;" data-action="initGameClassmate" data-trainee-id="${t.id}" data-name="${t.name}">✅ 确定</button><button class="opt-btn neutral" style="flex:1;" data-action="closeModal">↩️ 返回</button></div>`;openModal('🏫 确认同学选择',h);}
+// ==================== 赛道选择 + CP自定义 + 主攻对象 + 初始化 ====================
+function showTrackDetail(type){document.getElementById('trainee-select-box').classList.add('hidden');const box=document.getElementById('track-detail-select');box.classList.remove('hidden');const content=document.getElementById('track-detail-content');if(type==='前线站姐'){content.innerHTML=`<div style="font-weight:700;color:var(--pink-dark);">📸选择主追对象：</div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:3px;" id="fansite-target-list"></div><div style="font-weight:700;color:var(--lavender-dark);margin-top:8px;">💞或选CP站：</div><div style="display:flex;gap:4px;"><select id="cp-a" style="padding:3px;border-radius:5px;font-size:9px;"><option value="">成员A</option>${ORIGINAL_TRAINEES.map(t=>`<option value="${t.id}">${escapeHtml(t.emoji)}${escapeHtml(t.name)}</option>`).join('')}</select><span>×</span><select id="cp-b" style="padding:3px;border-radius:5px;font-size:9px;"><option value="">成员B</option>${ORIGINAL_TRAINEES.map(t=>`<option value="${t.id}">${escapeHtml(t.emoji)}${escapeHtml(t.name)}</option>`).join('')}</select><button class="btn-sm btn-lavender" data-action="selectFansiteCP">确认</button></div><button class="btn-sm btn-pink" style="margin-top:4px;" data-action="initGame" data-type="前线站姐" data-name="" data-subtype="single">🎯通用站姐</button>`;setTimeout(()=>{const list=document.getElementById('fansite-target-list');if(list){ORIGINAL_TRAINEES.forEach(t=>{const b=document.createElement('button');b.className='btn-sm btn-pink';b.style.cssText='width:100%;';b.textContent=`${t.emoji}${t.name}`;b.onclick=()=>{gameState.fansiteTargetType='single';confirmFansiteSelect(t);};list.appendChild(b);});}},100);}else if(type==='同校同学'){content.innerHTML=`<div style="font-weight:700;color:var(--pink-dark);">🏫选择同班同学（只能选一个）：</div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:3px;">${ORIGINAL_TRAINEES.map(t=>`<button class="btn-sm" style="background:var(--peach-light);color:var(--peach-dark);width:100%;" data-action="confirmClassmateSelect" data-trainee-id="${t.id}">${escapeHtml(t.emoji)}${escapeHtml(t.name)}<br><small>${escapeHtml(t.focus)}</small></button>`).join('')}</div>`;}}
+function selectFansiteCP(){const a=parseInt(document.getElementById('cp-a').value);const b=parseInt(document.getElementById('cp-b').value);if(!a||!b||a===b){showToast('请选两个不同成员~',2000);return;}const x=ORIGINAL_TRAINEES.find(t=>t.id===a);const y=ORIGINAL_TRAINEES.find(t=>t.id===b);gameState.fansiteTargetType='cp';initGame('前线站姐',`${x.name}×${y.name}`,'cp');}
+function showTraineeSelect(){document.getElementById('track-detail-select').classList.add('hidden');const box=document.getElementById('trainee-select-box');box.classList.remove('hidden');const btnC=document.getElementById('trainee-buttons');btnC.innerHTML="";const groups={'🔥高位圈':ORIGINAL_TRAINEES.slice(0,6),'📊中位圈':ORIGINAL_TRAINEES.slice(6,11),'🌱卡位圈':ORIGINAL_TRAINEES.slice(11)};for(const[l,group]of Object.entries(groups)){const lbl=document.createElement('div');lbl.style.cssText='grid-column:1/-1;font-size:9px;color:var(--text-light);margin-top:2px;font-weight:600;';lbl.textContent=l;btnC.appendChild(lbl);group.forEach(t=>{const b=document.createElement('button');b.className='opt-btn neutral';b.style.cssText='font-size:9px;padding:5px;';b.innerHTML=`${escapeHtml(t.emoji)}${escapeHtml(t.name)}<br><small>人气${escapeHtml(t.popularity)}</small>`;b.onclick=()=>confirmTraineeSelect(t);btnC.appendChild(b);});}}
+function showCPCustomization(){let h='<div style="font-weight:700;color:var(--pink-dark);">💞自定义队内CP（数量不限）</div><div style="display:flex;gap:4px;margin-bottom:6px;"><select id="cp-custom-a" style="padding:3px;font-size:9px;"><option value="">成员A</option>'+ORIGINAL_TRAINEES.map(t=>`<option value="${t.id}">${t.emoji}${t.name}</option>`).join('')+'</select><span>×</span><select id="cp-custom-b" style="padding:3px;font-size:9px;"><option value="">成员B</option>'+ORIGINAL_TRAINEES.map(t=>`<option value="${t.id}">${t.emoji}${t.name}</option>`).join('')+'</select><button class="btn-sm btn-lavender" data-action="addCustomCP">+添加</button></div><div id="cp-custom-list" style="font-size:9px;"></div><button class="btn-sm btn-pink" data-action="finalizeCPs">✅确认开始</button> <button class="btn-sm" style="background:#f0f0f0;" data-action="skipCPCustomization">🎲随机生成</button>';openModal('💞自定义队内CP',h);}
+function addCustomCP(){const a=parseInt(document.getElementById('cp-custom-a').value);const b=parseInt(document.getElementById('cp-custom-b').value);if(!a||!b||a===b)return;const x=ORIGINAL_TRAINEES.find(t=>t.id===a);const y=ORIGINAL_TRAINEES.find(t=>t.id===b);if(gameState.customCPs.find(c=>(c.a===x.name&&c.b===y.name)||(c.a===y.name&&c.b===x.name))){showToast('这对CP已添加~',2000);return;}gameState.customCPs.push({a:x.name,b:y.name,love:22});document.getElementById('cp-custom-list').innerHTML=gameState.customCPs.map(c=>`<span style="background:var(--lavender-light);padding:1px 6px;border-radius:8px;margin:1px;">${escapeHtml(c.a)}×${escapeHtml(c.b)}</span>`).join(' ');showToast(`已添加：${x.emoji}${x.name}×${y.emoji}${y.name}`,2000);}
+function finalizeCPs(){closeModal(document.querySelector('.modal-overlay'));applyCPs();}
+function skipCPCustomization(){closeModal(document.querySelector('.modal-overlay'));gameState.customCPs=[];applyCPs();}
+function applyCPs(){if(gameState.customCPs.length>0){gameState.customCPs.forEach(cp=>{const a=gameState.npcs.find(n=>n.name===cp.a);const b=gameState.npcs.find(n=>n.name===cp.b);if(a){a.cpWith=cp.b;StatSystem.setNpcStat(a,'cpLove',cp.love,{source:'applyCPs',type:'init',reason:'自定义CP',system:'ui'});}if(b){b.cpWith=cp.a;StatSystem.setNpcStat(b,'cpLove',cp.love,{source:'applyCPs',type:'init',reason:'自定义CP',system:'ui'});}});gameState._cpResult={list:gameState.customCPs,mode:'custom'};}else{const sh=[...ORIGINAL_TRAINEES].sort(()=>Math.random()-0.5);const pc=Math.floor(Math.random()*3)+2;const rcp=[];for(let i=0;i<pc*2;i+=2){if(sh[i]&&sh[i+1])rcp.push({a:sh[i].name,b:sh[i+1].name,love:20+Math.floor(Math.random()*15)});}gameState.customCPs=rcp;rcp.forEach(cp=>{const a=gameState.npcs.find(n=>n.name===cp.a);const b=gameState.npcs.find(n=>n.name===cp.b);if(a){a.cpWith=cp.b;StatSystem.setNpcStat(a,'cpLove',cp.love,{source:'applyCPs',type:'init',reason:'随机CP',system:'ui'});}if(b){b.cpWith=cp.a;StatSystem.setNpcStat(b,'cpLove',cp.love,{source:'applyCPs',type:'init',reason:'随机CP',system:'ui'});}});gameState._cpResult={list:rcp,mode:'random'};}}
+function showCombinedStartModal(cpList,cpMode,roomPairs,allNpcs){const pairedNames=new Set();roomPairs.forEach(p=>{pairedNames.add(p.a.name);pairedNames.add(p.b.name);});const soloNpc=allNpcs.find(n=>!pairedNames.has(n.name));let h='<div style="max-height:55vh;overflow-y:auto;font-size:10px;">';h+='<div style="font-weight:700;color:var(--pink-dark);">💞'+(cpMode==='custom'?'自定义':'随机生成')+'CP配对</div>';cpList.forEach(cp=>{const stage=cp.love<30?'💚朦胧':cp.love<40?'💛心动':cp.love<50?'🧡暗恋':'💗暧昧';h+=`<div style="background:linear-gradient(135deg,#fdf2f8,#faf6ff);padding:4px 8px;border-radius:6px;margin-bottom:2px;">💕${escapeHtml(cp.a)}×${escapeHtml(cp.b)}|恋爱值:${escapeHtml(cp.love)}|${stage}</div>`;});h+='<div style="border-top:1px dashed #e0d8e8;margin:6px 0;"></div>';h+='<div style="font-weight:700;color:var(--blue-dark);">🏠室友分配结果</div>';roomPairs.forEach(p=>{h+=`<div style="background:var(--lavender-light);padding:4px 8px;border-radius:6px;margin-bottom:2px;"><strong>🚪</strong>${escapeHtml(p.a.emoji)}${escapeHtml(p.a.name)}(${escapeHtml(p.a.age)}岁) & ${escapeHtml(p.b.emoji)}${escapeHtml(p.b.name)}(${escapeHtml(p.b.age)}岁)<br><small>🤝初始好感：55</small></div>`;});if(soloNpc)h+=`<div style="background:var(--peach-light);padding:4px 8px;border-radius:6px;"><strong>🚪单间</strong>${escapeHtml(soloNpc.emoji)}${escapeHtml(soloNpc.name)}(${escapeHtml(soloNpc.age)}岁)</div>`;if(gameState.identityType==='现役练习生'){const me=ORIGINAL_TRAINEES.find(t=>t.name===gameState.masterName);if(me){h+='<div style="border-top:1px dashed #e0d8e8;margin:6px 0;"></div><div style="font-weight:700;color:var(--mint-dark);">👤你的信息</div>';h+=`<div style="background:var(--mint-light);padding:4px 8px;border-radius:6px;">${escapeHtml(me.emoji)}${escapeHtml(me.name)}(${escapeHtml(me.age)}岁·${escapeHtml(me.focus)})<br>🎤${escapeHtml(me.voice)}💃${escapeHtml(me.dance)}🎵${escapeHtml(me.rap)}🎭${escapeHtml(me.expr)}📈${escapeHtml(me.popularity)}</div>`;}}h+='</div><button class="opt-btn neutral" style="margin-top:8px;text-align:center;" data-action="closeModal">✅确认并开始</button>';openModal('📋开局信息总览',h);}
+function getIdentityIntro(type,name){if(type==='现役练习生')return`作为${ORIGINAL_TRAINEES.find(t=>t.name===name)?.emoji||''}${name}，你和队友们一起在训练基地挥洒汗水。`;if(type==='随行助理')return`作为随行助理，你的工作是确保练习生们的日常起居和训练安排井然有序。`;if(type==='物料导演')return`作为物料导演，你手握镜头分配和企划方向的话语权。`;if(type==='前线站姐'){if(gameState.fansiteTargetType==='cp')return`作为${name}的CP站姐，你的镜头永远在捕捉两人同框的瞬间。`;if(name&&name!=='主控')return`作为${name}的唯粉站姐，你的镜头只追随他一个人。`;return`作为通用站姐，你关注着整个四代的动态。`;}if(type==='同校同学')return`作为${name}的同班同学，你在学校里能看到他不同于舞台上的另一面。`;if(type==='深度观察者')return`作为深度观察者，你从公开信息中整理和分析练习生们的动态。`;return'';}
+// injectRandomEvents → js/npc-system.js
+function openPrimaryTargetSelector(){if(!gameState.identityType||gameState.identityType==='现役练习生'){showToast('当前身份无需设置主攻对象~',2000);return;}let h='<div style="font-weight:700;color:var(--pink-dark);">🎯选择主攻对象</div>';gameState.npcs.forEach(n=>{h+=`<div class="memory-item" data-action="setPrimaryTarget" data-npc-id="${n.id}" style="${gameState.primaryTarget===n.id?'background:var(--mint-light);':''}">${escapeHtml(n.emoji)}<strong>${escapeHtml(n.name)}</strong>(${escapeHtml(n.age)}岁·${escapeHtml(n.focus)}) 好感值:${escapeHtml(n.friend)}${gameState.primaryTarget===n.id?' ⭐':''}</div>`;});h+='<button class="btn-sm btn-coral" style="margin-top:4px;" data-action="clearPrimaryTarget">清除主攻对象</button>';openModal('🎯主攻对象',h);}
+function setPrimaryTarget(npcId){gameState.primaryTarget=npcId;closeModal(document.querySelector('.modal-overlay'));const n=gameState.npcs.find(x=>x.id===npcId);showToast(`🎯已设置主攻：${n?.emoji}${n?.name}`,2500);}
+function clearPrimaryTarget(){gameState.primaryTarget=null;closeModal(document.querySelector('.modal-overlay'));showToast('已清除主攻对象~',2000);}
+// updateTopBarButtons → js/ui-render.js
+function initGame(type,name='',subType=''){
+    // 1. 名称输入（非练习生且无名时弹窗）
+    if(type!=='现役练习生'&&!name){initGamePromptName(type,subType);return;}
+    // 2. 核心初始化
+    resetGameState(type,name,subType);
+    initGameUI(type);
+    updateTopBarButtons();
+    updateAllAges();
+    // 3. NPC + 房间 + 事件
+    const initialNpcs=JSON.parse(JSON.stringify(ORIGINAL_TRAINEES));
+    initNPCs(type,name,initialNpcs);
+    initRoomBonus();
+    injectRandomEvents();
+    // 4. UI刷新 + 游戏启动
+    updateUI();
+    showCPCustomization();
+    startGameFlow(type,name);
+}
+function initGamePromptName(type,subType){
+    const defaults={前线站姐:'我的站子',深度观察者:'观察者',随行助理:'助理',物料导演:'导演'};
+    const defVal=defaults[type]||'主控';
+    let h=`<div style="font-weight:700;color:var(--pink-dark);margin-bottom:8px;">✏️请输入你的${type}名称</div><input type="text" id="initgame-name-input" placeholder="${escapeHtml(defVal)}" value="${escapeHtml(defVal)}" style="width:100%;padding:8px;border:1px solid #e8dce8;border-radius:8px;font-size:11px;margin-bottom:8px;"><div style="display:flex;gap:6px;"><button class="btn-sm btn-pink" style="flex:1;" data-action="initGameWithName" data-type="${escapeAttr(type)}" data-subtype="${escapeAttr(subType)}">✅ 确认</button><button class="btn-sm" style="background:#f0f0f0;flex:1;" data-action="closeModal">取消</button></div>`;
+    openModal('✏️ 输入名称',h);
+}
+function resetGameState(type,name,subType){
+    gameState.identityType=type;
+    gameState.masterName=type==='现役练习生'?name:(name||'主控');
+    gameState.date=new Date(2026,4,24);
+    gameState.roundCount=1;
+    gameState.eventLog=[];
+    gameState.chatHistory={};
+    gameState.trackConfig=TRACK_CONFIGS[type]||TRACK_CONFIGS['随行助理'];
+    gameState.currentPhaseIndex=getCurrentPhase();
+    gameState.phaseJustChanged=false;
+    gameState.triggeredEvents=[];
+    gameState.gameEnded=false;
+    gameState.infiltrationCooldown=0;
+    gameState.temporaryDislike={};
+    gameState.gossipLog=[];
+    gameState.selectedOptions=[];
+    gameState.customCPs=[];
+    gameState.pendingEvents=[];
+    gameState.roundChanges=[];
+    gameState.staffRelations={};
+    gameState.fansiteRelations={};
+    gameState.observerRelations={};
+    gameState.learnedSkills=[];
+    gameState.aiRetryCount=0;
+    if(!gameState.fansiteTargetType)gameState.fansiteTargetType=subType||'general';
+    if(type==='前线站姐'){gameState.globalRisk=18;gameState.globalHeat=35;}
+    else if(type==='深度观察者'){gameState.globalRisk=25;gameState.globalHeat=10;}
+    else{gameState.globalRisk=12;gameState.globalHeat=18;}
+}
+function initGameUI(type){
+    document.getElementById('start-screen').classList.add('hidden');
+    document.getElementById('game-screen').classList.remove('hidden');
+    document.getElementById('track-detail-select').classList.add('hidden');
+    if(gameState.isAiMode&&gameState.aiConfigured)document.getElementById('custom-action-zone').classList.remove('hidden');
+}
+// initNPCs, initRoomBonus → js/npc-system.js
+function startGameFlow(type,name){
+    let checkCPTries=0;
+    const checkCPDone=setInterval(()=>{
+        checkCPTries++;
+        if(gameState._cpResult||checkCPTries>=50){
+            clearInterval(checkCPDone);
+            const label=type==='现役练习生'||name?' '+name:'';
+            if(gameState._cpResult){
+                showCombinedStartModal(gameState._cpResult.list,gameState._cpResult.mode,gameState.roomPairs,[...gameState.npcs]);
+                const waitForModalClose=setInterval(()=>{
+                    if(!document.querySelector('.modal-overlay')){
+                        clearInterval(waitForModalClose);
+                        generateRound("🌸 开局序章",`你以「${type}${label}」的身份切入封训大盘。\n\n${getIdentityIntro(type,name)}`);
+                        showToast(`🎀 欢迎进入${type}赛道！`,3000);
+                    }
+                },200);
+            }else{
+                showToast('⚠️CP初始化超时，进入游戏主流程。',3500);
+                generateRound("🌸 开局序章",`你以「${type}${label}」的身份切入封训大盘。\n\n${getIdentityIntro(type,name)}`);
+            }
+        }
+    },200);
+}
+// PROMPT, buildRichAIPrompt, generateAIPlot, generateAIPlotSafe → js/ai-director.js
+function extractMentionedNpcs(aiText,fallbackNpcs){const mentioned=[];gameState.npcs.forEach(n=>{if(aiText.includes(n.name))mentioned.push(n);});if(mentioned.length<2)return fallbackNpcs.slice(0,3);return mentioned.slice(0,4);} function getSafeEventPool(phase){if(typeof EVENT_TEMPLATES!=="undefined"&&EVENT_TEMPLATES){const pool=EVENT_TEMPLATES[phase?.eventPool]||EVENT_TEMPLATES.daily||EVENT_TEMPLATES.default;if(Array.isArray(pool)&&pool.length>0)return pool;}return [{text:"你继续投入训练，日常又继续向前推进。"}];} function getSafeNarrative(phase,textOverride){if(textOverride)return textOverride;const pool=getSafeEventPool(phase);const item=getRandomItem(pool);return item?.text||"你继续投入训练，日常又继续向前推进。";} 
+// ==================== 选项系统 ====================
+// updateConfirmButton → js/ui-render.js
+function renderAllOptions(optsBox, trackOptions){const options=trackOptions||generateOptionsForTrack(gameState.identityType,gameState.npcs);const sections={};options.forEach(opt=>{const l=opt.label||'行动';if(!sections[l])sections[l]=[];sections[l].push(opt);});Object.entries(sections).forEach(([label,opts])=>{const sl=document.createElement('div');sl.className='options-section-label';sl.textContent=label;optsBox.appendChild(sl);opts.forEach(opt=>{addOptionButton(optsBox,opt.text,opt.npcId,opt.changes||{},opt.pChanges||{},opt.riskMod||0,opt.heatMod||0,opt.style||'neutral',opt.isInfiltration||false);});});addConfirmButton(optsBox);}
+function addOptionButton(container,text,npcId,changes,pChanges,riskMod,heatMod,style,isInfiltration=false){
+    const b=document.createElement('button');
+    b.className=`opt-btn ${style}`;
+    b.innerHTML=textToHtml(text);
+    b.onclick=()=>{
+        try{
+            b.classList.toggle('selected');
+            if(b.classList.contains('selected')){
+                b.style.background='var(--lavender-light)';
+                b.style.borderColor='var(--lavender-dark)';
+                if(!gameState.selectedOptions)gameState.selectedOptions=[];
+                gameState.selectedOptions.push({npcId,changes,pChanges,riskMod,heatMod,isInfiltration});
+            }else{
+                b.style.background='white';
+                b.style.borderColor='#f0e8f0';
+                if(gameState.selectedOptions)gameState.selectedOptions=gameState.selectedOptions.filter(o=>!(o.npcId===npcId&&o.isInfiltration===isInfiltration));
+            }
+        }catch(err){
+            console.error('addOptionButton onclick error:',err, {npcId,text});
+        }finally{
+            try{updateConfirmButton();}catch(e){console.error('updateConfirmButton error:',e);}        
+        }
+    };
+    container.appendChild(b);
+}
+function addConfirmButton(container){const b=document.createElement('button');b.className='opt-btn special';b.style.cssText='text-align:center;font-weight:700;margin-top:6px;';b.id='confirm-execute-btn';b.textContent='✅ 确认执行所选行动（已选0项）';b.onclick=()=>executeSelectedOptions();container.appendChild(b);}
+// Game Engine → js/game-engine.js
+// (executeSelectedOptions, generateOptionsForTrack, generateRound, handleInfiltration,
+//  advanceTimeAndContinue, submitCustomAction, applyVinegarStatus, activateLove,
+//  executeSettlement, showRoundChangesModal, executeQuickAction, executeConfirmedAction)
+// ==================== 站姐换担 ====================
+function switchFansiteTarget(){if(!(gameState.trackConfig||{}).permissions?.canSwitchTarget){showToast('当前身份不可切换~',2000);return;}const tf=FRIEND_THRESHOLDS.TARGET_SWITCH_FRIEND;const tl=FRIEND_THRESHOLDS.TARGET_SWITCH_LOVE;let h=`<div style="font-weight:700;color:var(--pink-dark);margin-bottom:4px;">📸选择新对象(好感≥${tf}或恋爱≥${tl})：</div>`;gameState.npcs.forEach(n=>{const can=n.friend>=tf||(n.love||0)>=tl;h+=`<div class="memory-item" style="cursor:${can?'pointer':'default'};opacity:${can?'1':'0.5'};" data-action="${can?'switchFansiteTo':''}" data-name="${can?n.name:''}">${n.emoji}<strong>${n.name}</strong>好感值:${n.friend} 恋爱:${n.love||0}${can?'<span style="float:right;color:var(--pink-dark);">可切换</span>':'<span style="float:right;color:var(--text-light);">需${tf}/${tl}</span>'}</div>`;});h+='<button class="btn-sm btn-pink" style="margin-top:4px;" data-action="switchFansiteToGeneral">🎯通用站姐</button>';openModal('📸换担',h);}
+function switchFansiteTo(name){gameState.masterName=name;if(name==='主控')gameState.fansiteTargetType='general';else gameState.fansiteTargetType='single';closeModal(document.querySelector('.modal-overlay'));renderMasterStatus();updateTopBarButtons();showToast(name==='主控'?'已切换通用站姐！':`已切换${name}站姐！`,2500);}
+// ==================== 完整私聊系统 ====================
+function openChatFromCard(npcId){const npc=gameState.npcs.find(n=>n.id===npcId);if(!npc)return;if(!gameState.trackConfig){showToast('请先开始游戏~',2000);return;}const pm=gameState.trackConfig.permissions||{};const minF=pm.chatNPCMinFriend;if(pm.chatClassmateBypass&&npc.isClassmate&&npc.id===gameState.selectedClassmate){openTraineeChatModal(npcId);}else if(npc.friend>=minF){openTraineeChatModal(npcId);}else{showToast(`需好感≥${minF}~当前:${npc.friend}`,2500);}}
+function openChatSelector(){if(!gameState.identityType){showToast('请先开始游戏~',2000);return;}const tt=gameState.identityType;const pm=(gameState.trackConfig||{}).permissions||{};const minF=pm.chatNPCMinFriend;let h='<div style="max-height:55vh;overflow-y:auto;">';if(tt==='现役练习生'){h+='<div style="font-weight:700;color:var(--pink-dark);">👥所有练习生</div>';gameState.npcs.forEach(n=>{h+=`<div class="memory-item" data-action="openTraineeChatModal" data-npc-id="${n.id}">${n.emoji}<strong>${n.name}</strong>好感值:${n.friend}<span style="float:right;">💬</span></div>`;});}else if(tt==='随行助理'||tt==='物料导演'){h+='<div style="font-weight:700;color:var(--pink-dark);">👥练习生</div>';gameState.npcs.forEach(n=>{h+=`<div class="memory-item" data-action="openTraineeChatModal" data-npc-id="${n.id}">${n.emoji}<strong>${n.name}</strong><span style="float:right;">💬</span></div>`;});h+='<div style="font-weight:700;color:var(--blue-dark);margin-top:6px;">💼工作人员</div>';STAFF_NPCS.forEach(s=>{const rel=gameState.staffRelations[s.id]||(pm.staffRelDefault||25);h+=`<div class="memory-item" data-action="openStaffChatModal" data-staff-id="${s.id}">${s.emoji}<strong>${s.name}</strong>(${s.role})关系:${rel}<span style="float:right;">💼</span></div>`;});}else if(tt==='前线站姐'){h+='<div style="font-weight:700;color:var(--blue-dark);margin-bottom:4px;">💼工作人员</div>';STAFF_NPCS.forEach(s=>{const rel=gameState.staffRelations[s.id]||(pm.staffRelDefault||10);h+=`<div class="memory-item" data-action="openStaffChatModal" data-staff-id="${s.id}">${s.emoji}<strong>${s.name}</strong>关系:${rel}<span style="float:right;">💼</span></div>`;});h+='<div style="font-weight:700;color:var(--lavender-dark);margin-top:6px;">📸其他站姐</div>';getFansiteNPCs().forEach(f=>{const rel=gameState.fansiteRelations[f.id]||15;h+=`<div class="memory-item" data-action="openFansiteChatModal" data-fs-id="${f.id}">${f.emoji}<strong>${f.name}</strong>(${f.focus})关系:${rel}<span style="float:right;">📸</span></div>`;});h+='<div style="font-weight:700;color:var(--coral-dark);margin-top:6px;">🔥粉圈大粉</div>';FANLEADER_NPCS.forEach(f=>{const rel=gameState.staffRelations[f.id]||15;h+=`<div class="memory-item" data-action="openFanLeaderChatModal" data-fl-id="${f.id}">${f.emoji}<strong>${f.name}</strong>(${f.focus})关系:${rel}<span style="float:right;">🔥</span></div>`;});h+=`<div style="font-weight:700;color:var(--pink-dark);margin-top:6px;">👥练习生(需好感≥${minF})</div>`;gameState.npcs.forEach(n=>{if(n.friend>=minF)h+=`<div class="memory-item" data-action="openTraineeChatModal" data-npc-id="${n.id}">${n.emoji}<strong>${n.name}</strong>好感值:${n.friend}<span style="float:right;">💬</span></div>`;else h+=`<div class="memory-item" style="opacity:0.5;">${n.emoji}${n.name}好感值:${n.friend}/${minF}🔒</div>`;});}else if(tt==='深度观察者'){h+='<div style="font-weight:700;color:var(--lavender-dark);margin-bottom:4px;">👤其他观察者</div>';OBSERVER_NPCS.forEach(o=>{const rel=gameState.observerRelations[o.id]||15;h+=`<div class="memory-item" data-action="openObserverChatModal" data-obs-id="${o.id}">${o.emoji}<strong>${o.name}</strong>(${o.focus})关系:${rel}<span style="float:right;">👤</span></div>`;});h+='<div style="font-weight:700;color:var(--blue-dark);margin-top:6px;">💼工作人员</div>';STAFF_NPCS.forEach(s=>{const rel=gameState.staffRelations[s.id]||(pm.staffRelDefault||5);h+=`<div class="memory-item" data-action="openStaffChatModal" data-staff-id="${s.id}">${s.emoji}<strong>${s.name}</strong>关系:${rel}<span style="float:right;">💼</span></div>`;});h+=`<div style="font-weight:700;color:var(--pink-dark);margin-top:6px;">👥练习生(需好感≥${minF})</div>`;gameState.npcs.forEach(n=>{if(n.friend>=minF)h+=`<div class="memory-item" data-action="openTraineeChatModal" data-npc-id="${n.id}">${n.emoji}<strong>${n.name}</strong>好感值:${n.friend}<span style="float:right;">💬</span></div>`;else h+=`<div class="memory-item" style="opacity:0.5;">${n.emoji}${n.name}好感值:${n.friend}/${minF}🔒</div>`;});}h+='</div>';openModal('💬私聊',h);}
+function openTraineeChatModal(npcId){const npc=gameState.npcs.find(n=>n.id===npcId);if(!npc)return;const modes=((gameState.trackConfig||{}).permissions||{}).chatModes||['💬谈心','🔍打探'];let h=`<div style="text-align:center;margin-bottom:6px;">${npc.emoji}<strong>${npc.name}</strong>好感值:${npc.friend}</div><div style="font-weight:700;color:var(--pink-dark);margin-bottom:4px;">选择模式：</div>`;modes.forEach(m=>{h+=`<button class="opt-btn warm" style="margin-bottom:3px;" data-action="startTraineeChat" data-npc-id="${npcId}" data-mode="${m}">${m}</button>`;});h+=`<button class="opt-btn neutral" style="margin-top:4px;" data-action="closeModalOpenChatSelector">↩️返回</button>`;openModal(`💬${npc.emoji}${npc.name}`,h);}
+function startTraineeChat(npcId,mode){const npc=gameState.npcs.find(n=>n.id===npcId);if(!npc)return;if(mode.includes('谈心'))openTalkChat(npc);else if(mode.includes('打探'))openInfiltrateChat(npc);else if(mode.includes('请教'))openLearnChat(npc);}
+function openTalkChat(npc){if(!gameState.chatHistory[npc.id])gameState.chatHistory[npc.id]=[];let h=`<div style="text-align:center;color:var(--pink-dark);font-weight:700;">💬谈心·${npc.emoji}${npc.name}</div><div class="chat-container" id="active-chat" style="max-height:35vh;"></div><div class="chat-input-row"><input type="text" id="talk-input" placeholder="输入你想说的话..." data-key-action="submitTalk" data-npc-id="${npc.id}"><button class="btn-sm btn-pink" data-action="submitTalk" data-npc-id="${npc.id}">发送💌</button></div>`;openModal(`💬谈心·${npc.emoji}${npc.name}`,h);refreshActiveChat(npc);}
+async function submitTalk(npcId){const input=document.getElementById('talk-input');if(!input)return;const text=input.value.trim();if(!text)return;input.value='';const npc=gameState.npcs.find(n=>n.id===npcId);if(!npc)return;if(!gameState.chatHistory[npcId])gameState.chatHistory[npcId]=[];gameState.chatHistory[npcId].push({role:'player',text:text});let reply;if(gameState.isAiMode&&gameState.aiConfigured){try{reply=await getAIChatReply(npc,text);}catch(e){console.error('submitTalk failed:',e);reply=generateNPCResponse(npc,text);}}else{reply=generateNPCResponse(npc,text);}gameState.chatHistory[npcId].push({role:'npc',text:reply});if(gameState.chatHistory[npcId].length>30){gameState.chatHistory[npcId].shift();}const mood=analyzeTalkMood(text,reply);if(mood>0){StatSystem.modNpc(npc,'friend',mood,{source:'submitTalk',type:'interaction',reason:'谈心正面',system:'ui'});if(activateLove(npc,5)){showToast(`💕与${npc.emoji}${npc.name}谈心愉快！恋爱值激活~`,3000);}if(npc.stats.love>0)StatSystem.modNpc(npc,'love',Math.floor(mood*0.5),{source:'submitTalk',type:'interaction',reason:'谈心恋爱加成',system:'ui'});}else if(mood<0){addTempDislike(npcId,Math.abs(mood)*2);}renderNPCGrid();refreshActiveChat(npc);}
+function analyzeTalkMood(pt,reply){const pos=['加油','相信','支持','喜欢','好','棒','厉害','温暖','感动','谢谢','开心','一起','朋友','陪伴'];const neg=['讨厌','烦','滚','差','烂','放弃','不行','弱','别'];let score=1;pos.forEach(w=>{if(pt.includes(w))score+=2;if(reply.includes(w))score+=1;});neg.forEach(w=>{if(pt.includes(w))score-=4;});if(pt.length<5)score-=2;if(pt.length>30)score+=2;return clamp(score,-8,8);}
+function generateNPCResponse(npc,pt){const warm=['嗯...谢谢你跟我说这些。','（笑了笑）你总是能发现我不对劲的时候。'];const neutral=['嗯，训练还挺顺利的。','（点点头）最近在准备新舞台。'];const stressed=['（叹气）最近真的很累。','有时候会想如果没选这条路会怎样。'];let pool=neutral;if(npc.friend>=FRIEND_THRESHOLDS.CHAT_WARM_TONE)pool=[...warm,...neutral];if(npc.status==='内耗'||npc.status==='紧绷')pool=[...stressed,...pool];if(pt.includes('加油')||pt.includes('相信'))pool=[...warm,...pool];return getRandomItem(pool);}
+async function getAIChatReply(npc,playerText){try{return await AIService.chatReply(npc,playerText);}catch(e){console.error('getAIChatReply failed:',e);return generateNPCResponse(npc,String(playerText||'').slice(0,400));}}
+function refreshActiveChat(npc){const c=document.getElementById('active-chat');if(!c)return;c.replaceChildren();const frag=document.createDocumentFragment();gameState.chatHistory[npc.id].forEach(msg=>{const div=document.createElement('div');div.className=`chat-bubble ${msg.role==='npc'?'npc':'player'}`;const strong=document.createElement('strong');strong.textContent=msg.role==='npc'?npc.emoji+npc.name:'💬你';div.appendChild(strong);div.appendChild(document.createElement('br'));div.appendChild(document.createTextNode(msg.text));frag.appendChild(div);});c.appendChild(frag);c.scrollTop=c.scrollHeight;}
+function openInfiltrateChat(npc){const gs=gameState.gossipLog.filter(g=>(g.relatedNpcs||[]).includes(npc.name));let h=`<div style="text-align:center;color:var(--coral-dark);font-weight:700;">🔍打探·${npc.emoji}${npc.name}</div>`;h+=`<div style="font-size:10px;margin-bottom:4px;">成功率:${Math.round(clamp(0.4+(npc.friend||0)*0.002-getTempDislike(npc.id)*0.005,0.1,0.7)*100)}%</div>`;h+=`<div style="font-size:9px;color:var(--text-light);margin-bottom:4px;">可打探：训练状态、人际关系、内部排期、近期动向</div>`;if(gs.length>0){h+=`<div style="font-size:9px;color:var(--text-light);margin-bottom:4px;">📓已有相关情报：${gs.length}条</div>`;}h+=`<button class="opt-btn risky" style="margin-bottom:3px;" data-action="executeInfiltrateChat" data-npc-id="${npc.id}">🔍尝试打探</button>`;h+=`<button class="opt-btn neutral" data-action="openTraineeChatModal" data-npc-id="${npc.id}">↩️返回</button>`;openModal(`🔍打探·${npc.emoji}${npc.name}`,h);}
+function executeInfiltrateChat(npcId){const npc=gameState.npcs.find(n=>n.id===npcId);if(!npc)return;const s=Math.random()<0.5;let r='';if(s){addGossip(`关于${npc.name}`,getRandomItem(['训练突破','关系微妙']),'打探',[npc.name]);r='✅成功！';}else{addTempDislike(npcId,4);r='❌失败';}closeModal(document.querySelector('.modal-overlay'));showToast(r,2500);}
+function openLearnChat(npc){const skills=['Voice','Dance','Rap','表现力'];let h=`<div style="text-align:center;color:var(--blue-dark);font-weight:700;">📚请教·${npc.emoji}${npc.name}</div>`;skills.forEach(sk=>{h+=`<button class="opt-btn neutral" style="margin-bottom:3px;" data-action="executeLearn" data-npc-id="${npc.id}" data-skill="${sk}">📚${sk}(对方值:${npc[sk.toLowerCase()]||npc.voice})</button>`;});h+=`<button class="opt-btn neutral" style="margin-top:3px;" data-action="openTraineeChatModal" data-npc-id="${npc.id}">↩️返回</button>`;openModal(`📚请教·${npc.emoji}${npc.name}`,h);}
+function executeLearn(npcId,skill){const npc=gameState.npcs.find(n=>n.id===npcId);if(!npc)return;const ns=npc[skill.toLowerCase()]||npc.voice;const ps=gameState.playerAttributes[skill]||30;const gain=ns>ps?Math.floor((ns-ps)*0.15)+1:1;gameState.playerAttributes[skill]=clamp(ps+gain,0,100);StatSystem.modNpc(npc,'friend',1,{source:'executeLearn',type:'interaction',reason:'请教技能+1好感',system:'ui'});closeModal(document.querySelector('.modal-overlay'));showToast(`📚${skill}+${gain}！`,2500);}
+function openStaffChatModal(staffId){const staff=STAFF_NPCS.find(s=>s.id===staffId);if(!staff)return;let h=`<div style="text-align:center;">${staff.emoji}<strong>${staff.name}</strong>(${staff.role})<br>关系:${gameState.staffRelations[staffId]||25}</div>`;h+=`<button class="opt-btn neutral" style="margin:3px 0;" data-action="executeStaffAction" data-staff-id="${staffId}" data-mode="打探">🔍打探</button>`;h+=`<button class="opt-btn neutral" style="margin:3px 0;" data-action="executeStaffAction" data-staff-id="${staffId}" data-mode="学习">📚学习</button>`;h+=`<button class="opt-btn neutral" data-action="closeModalOpenChatSelector">↩️返回</button>`;openModal(`💼${staff.emoji}${staff.name}`,h);}
+function executeStaffAction(staffId,mode){const rel=gameState.staffRelations[staffId]||25;let r='';if(mode==='打探'){if(Math.random()<clamp(0.3+rel*0.005,0.1,0.7)){r='✅成功！';gameState.staffRelations[staffId]=clamp(rel+2,0,100);}else{r='❌失败';gameState.staffRelations[staffId]=clamp(rel-1,0,100);}}else{gameState.playerAttributes['职业熟练度']=clamp((gameState.playerAttributes['职业熟练度']||0)+2,0,100);gameState.staffRelations[staffId]=clamp(rel+3,0,100);r='📚学习成功！职业熟练度+2';}closeModal(document.querySelector('.modal-overlay'));showToast(r,2500);}
+function openFansiteChatModal(fsId){const fs=getFansiteNPCs().find(f=>f.id===fsId);if(!fs)return;const rel=gameState.fansiteRelations[fsId]||15;let h=`<div style="text-align:center;">${fs.emoji}<strong>${fs.name}</strong><br>站间关系:${rel}</div>`;h+=`<button class="opt-btn warm" style="margin:3px 0;" data-action="executeFansiteAction" data-fs-id="${fsId}" data-mode="友好互动">🤝友好互动</button>`;h+=`<button class="opt-btn risky" style="margin:3px 0;" data-action="executeFansiteAction" data-fs-id="${fsId}" data-mode="打探消息">🔍打探消息</button>`;h+=`<button class="opt-btn neutral" data-action="closeModalOpenChatSelector">↩️返回</button>`;openModal(`📸${fs.emoji}${fs.name}`,h);}
+function executeFansiteAction(fsId,mode){const rel=gameState.fansiteRelations[fsId]||15;let r='';if(mode==='友好互动'){gameState.fansiteRelations[fsId]=clamp(rel+4,0,100);gameState.playerAttributes['站子影响力']=clamp((gameState.playerAttributes['站子影响力']||0)+1,0,100);gameState.playerAttributes['饭圈内讧值']=clamp((gameState.playerAttributes['饭圈内讧值']||0)-3,0,100);r='🤝友好互动！关系+4';}else{if(Math.random()<clamp(0.35+rel*0.004,0.1,0.65)){gameState.fansiteRelations[fsId]=clamp(rel+2,0,100);r='✅打探成功！';}else{gameState.fansiteRelations[fsId]=clamp(rel-2,0,100);r='❌打探失败';}}closeModal(document.querySelector('.modal-overlay'));showToast(r,2500);}
+function openFanLeaderChatModal(flId){const fl=FANLEADER_NPCS.find(f=>f.id===flId);if(!fl)return;const rel=gameState.staffRelations[flId]||15;let h=`<div style="text-align:center;">${fl.emoji}<strong>${fl.name}</strong>(${fl.focus})<br>关系:${rel}</div>`;h+=`<button class="opt-btn warm" style="margin:3px 0;" data-action="executeFanLeaderAction" data-fl-id="${flId}" data-mode="友好交流">🤝友好交流</button>`;h+=`<button class="opt-btn risky" style="margin:3px 0;" data-action="executeFanLeaderAction" data-fl-id="${flId}" data-mode="打听消息">🔍打听消息</button>`;h+=`<button class="opt-btn special" style="margin:3px 0;" data-action="executeFanLeaderAction" data-fl-id="${flId}" data-mode="引导风向">📢引导风向</button>`;h+=`<button class="opt-btn neutral" data-action="closeModalOpenChatSelector">↩️返回</button>`;openModal(`🔥${fl.emoji}${fl.name}`,h);}
+function executeFanLeaderAction(flId,mode){const rel=gameState.staffRelations[flId]||15;let r='';if(mode==='友好交流'){gameState.staffRelations[flId]=clamp(rel+4,0,100);r='🤝关系+4';}else if(mode==='打听消息'){if(Math.random()<clamp(0.35+rel*0.004,0.1,0.7)){gameState.staffRelations[flId]=clamp(rel+2,0,100);addGossip('大粉消息',getRandomItem(['听说有变动','可能有新安排']),'大粉',[]);r='✅获得情报';}else{addGossip('传闻','待验证消息','大粉(待验证)',[]);r='❌待验证消息';}}else{if(Math.random()<clamp(0.3+rel*0.005,0.1,0.65)){gameState.globalHeat=clamp(gameState.globalHeat+8,0,100);gameState.staffRelations[flId]=clamp(rel+3,0,100);r='📢热度+8';}else{gameState.globalHeat=clamp(gameState.globalHeat+3,0,100);gameState.globalRisk=clamp(gameState.globalRisk+4,0,100);r='⚠️引导失败';}}closeModal(document.querySelector('.modal-overlay'));showToast(r,2500);}
+function openObserverChatModal(obsId){const obs=OBSERVER_NPCS.find(o=>o.id===obsId);if(!obs)return;const rel=gameState.observerRelations[obsId]||15;let h=`<div style="text-align:center;">${obs.emoji}<strong>${obs.name}</strong>(${obs.focus})<br>关系:${rel}</div>`;h+=`<button class="opt-btn risky" style="margin:3px 0;" data-action="executeObserverAction" data-obs-id="${obsId}">🔍打探消息</button>`;h+=`<button class="opt-btn neutral" data-action="closeModalOpenChatSelector">↩️返回</button>`;openModal(`👤${obs.emoji}${obs.name}`,h);}
+function executeObserverAction(obsId){const rel=gameState.observerRelations[obsId]||15;let r='';if(Math.random()<clamp(0.35+rel*0.005,0.1,0.7)){gameState.observerRelations[obsId]=clamp(rel+3,0,100);gameState.playerAttributes['禁忌掌控度']=clamp((gameState.playerAttributes['禁忌掌控度']||0)+4,0,100);r='✅打探成功';}else{gameState.observerRelations[obsId]=clamp(rel-1,0,100);r='❌打探失败';}closeModal(document.querySelector('.modal-overlay'));showToast(r,2500);}
+// ==================== 初始化（事件委托模式） ====================
+// 所有 [data-action] 按钮由 global-delegate.js 统一处理
+// 这里只处理非委托事件：input keydown、AI toggle change 等
+
+function bindStaticEvents(){
+    // AI toggle (change 事件不能用委托)
+    var aiToggle = document.getElementById('ai-mode-toggle');
+    if(aiToggle) aiToggle.addEventListener('change', toggleAiMode);
+
+    // Custom action: Enter 键提交
+    var customText = document.getElementById('custom-action-text');
+    if(customText) customText.addEventListener('keydown', function(e) {
+        if(e.key === 'Enter') submitCustomAction();
+    });
+}
+
+// 旧版 bindTopBarButtons 已废弃 — topBar 按钮使用 data-action 委托
+function bindTopBarButtons() {
+    // 不再需要手动绑定，global-delegate.js 自动处理
+    // 保留空函数以兼容旧调用
+}
+
+// Global delegation for dynamically created modal content
+document.addEventListener('click', function(e){
+    const target = e.target.closest('[data-action]');
+    if(!target) return;
+    const action = target.getAttribute('data-action');
+    const overlay = target.closest('.modal-overlay');
+    
+    switch(action){
+        case 'closeModal':
+            if(overlay) closeModal(overlay);
+            else closeModal(document.querySelector('.modal-overlay'));
+            break;
+        case 'closeModalOpenChatSelector':
+            if(overlay) closeModal(overlay);
+            setTimeout(() => openChatSelector(), 200);
+            break;
+        case 'closeModalOpenGossipLog':
+            if(overlay) closeModal(overlay);
+            setTimeout(() => openGossipLog(), 200);
+            break;
+        case 'closeModalOpenRankingBoard':
+            if(overlay) closeModal(overlay);
+            setTimeout(() => openRankingBoard(), 200);
+            break;
+        case 'confirmSave':
+            confirmSave(parseInt(target.getAttribute('data-slot')), target.getAttribute('data-overwrite')==='true');
+            break;
+        case 'confirmLoad':
+            confirmLoad(parseInt(target.getAttribute('data-slot')));
+            break;
+        case 'confirmDelete':
+            e.stopPropagation();
+            confirmDelete(parseInt(target.getAttribute('data-slot')));
+            break;
+        case 'viewGossipDetail':
+            viewGossipDetail(parseInt(target.getAttribute('data-idx')));
+            break;
+        case 'verifyGossip':
+            verifyGossip(parseInt(target.getAttribute('data-idx')), target.getAttribute('data-value')==='true');
+            break;
+        case 'editGossipNotes':
+            editGossipNotes(parseInt(target.getAttribute('data-idx')));
+            break;
+        case 'shareGossip':
+            shareGossip(parseInt(target.getAttribute('data-idx')));
+            break;
+        case 'leakGossip':
+            leakGossip(parseInt(target.getAttribute('data-idx')));
+            break;
+        case 'jumpToMemory':
+            jumpToMemory(parseInt(target.getAttribute('data-idx')));
+            break;
+        case 'openTraineeChatModal':
+            if(overlay) closeModal(overlay);
+            openTraineeChatModal(parseInt(target.getAttribute('data-npc-id')));
+            break;
+        case 'openStaffChatModal':
+            if(overlay) closeModal(overlay);
+            openStaffChatModal(target.getAttribute('data-staff-id'));
+            break;
+        case 'openFansiteChatModal':
+            if(overlay) closeModal(overlay);
+            openFansiteChatModal(target.getAttribute('data-fs-id'));
+            break;
+        case 'openFanLeaderChatModal':
+            if(overlay) closeModal(overlay);
+            openFanLeaderChatModal(target.getAttribute('data-fl-id'));
+            break;
+        case 'openObserverChatModal':
+            if(overlay) closeModal(overlay);
+            openObserverChatModal(target.getAttribute('data-obs-id'));
+            break;
+        case 'startTraineeChat':
+            if(overlay) closeModal(overlay);
+            startTraineeChat(parseInt(target.getAttribute('data-npc-id')), target.getAttribute('data-mode'));
+            break;
+        case 'submitTalk':
+            submitTalk(parseInt(target.getAttribute('data-npc-id')));
+            break;
+        case 'executeInfiltrateChat':
+            executeInfiltrateChat(parseInt(target.getAttribute('data-npc-id')));
+            break;
+        case 'executeLearn':
+            executeLearn(parseInt(target.getAttribute('data-npc-id')), target.getAttribute('data-skill'));
+            break;
+        case 'executeStaffAction':
+            executeStaffAction(target.getAttribute('data-staff-id'), target.getAttribute('data-mode'));
+            break;
+        case 'executeFansiteAction':
+            executeFansiteAction(target.getAttribute('data-fs-id'), target.getAttribute('data-mode'));
+            break;
+        case 'executeFanLeaderAction':
+            executeFanLeaderAction(target.getAttribute('data-fl-id'), target.getAttribute('data-mode'));
+            break;
+        case 'executeObserverAction':
+            executeObserverAction(target.getAttribute('data-obs-id'));
+            break;
+        case 'executeConfirmedAction':
+            executeConfirmedAction();
+            break;
+        case 'submitFeedback':
+            submitFeedback();
+            break;
+        case 'setPrimaryTarget':
+            setPrimaryTarget(parseInt(target.getAttribute('data-npc-id')));
+            break;
+        case 'clearPrimaryTarget':
+            clearPrimaryTarget();
+            break;
+        case 'switchFansiteToGeneral':
+            switchFansiteTo('主控');
+            break;
+        case 'switchFansiteTo':
+            switchFansiteTo(target.getAttribute('data-name'));
+            break;
+        case 'selectFansiteCP':
+            selectFansiteCP();
+            break;
+        case 'skipCPCustomization':
+            skipCPCustomization();
+            break;
+        case 'finalizeCPs':
+            finalizeCPs();
+            break;
+        case 'addCustomCP':
+            addCustomCP();
+            break;
+        case 'confirmClassmateSelect':
+            confirmClassmateSelect(parseInt(target.getAttribute('data-trainee-id')));
+            break;
+        case 'initGame':
+            if(overlay) closeModal(overlay);
+            initGame(target.getAttribute('data-type'), target.getAttribute('data-name'), target.getAttribute('data-subtype')||'');
+            break;
+        case 'initGameClassmate':
+            gameState.selectedClassmate = parseInt(target.getAttribute('data-trainee-id'));
+            if(overlay) closeModal(overlay);
+            initGame('同校同学', target.getAttribute('data-name'), 'classmate');
+            break;
+        case 'initGameWithName':
+            {const inp=document.getElementById('initgame-name-input');const nm=(inp?.value?.trim())||target.getAttribute('data-type')||'主控';if(overlay)closeModal(overlay);initGame(target.getAttribute('data-type'),nm,target.getAttribute('data-subtype')||'');}
+            break;
+        case 'renderRankingTable':
+            renderRankingTable(target.getAttribute('data-key'));
+            break;
+        case 'showNPCDetailFromRanking':
+            showNPCDetailFromRanking(parseInt(target.getAttribute('data-npc-id')));
+            break;
+        case 'showNextEvent':
+            showNextEvent();
+            break;
+        case 'openChatFromCard':
+            e.stopPropagation();
+            openChatFromCard(parseInt(target.getAttribute('data-npc-id')));
+            break;
+    }
+});
+
+// Delegated keydown for dynamic inputs
+document.addEventListener('keydown', function(e){
+    if(e.key !== 'Enter') return;
+    const target = e.target.closest('[data-key-action]');
+    if(!target) return;
+    const action = target.getAttribute('data-key-action');
+    if(action === 'submitTalk'){
+        submitTalk(parseInt(target.getAttribute('data-npc-id')));
+    }else if(action === 'submitCustomAction'){
+        submitCustomAction();
+    }
+});
+
+// Add the bindStaticEvents call to DOMContentLoaded after existing code
+document.addEventListener('DOMContentLoaded',()=>{updateQuickStats();var saves=getAllSaves();if(saves.length>0)showToast(`📂检测到${saves.length}个存档~`,3000);['api-key','api-base','api-model'].forEach(id=>{var el=document.getElementById(id);if(el){el.addEventListener('input',()=>{if(gameState.isAiMode){var configured=validateApiConfig();var st=document.getElementById('ai-status-text');if(configured){st.textContent='🟢AI已激活';st.style.color='var(--mint-dark)';document.getElementById('mode-dot').className='dot-blue';if(gameState.identityType)document.getElementById('custom-action-zone').classList.remove('hidden');}}});}});if(typeof startAutoSave==='function'){startAutoSave();}else{window._autoSaveTimer=setInterval(autoSaveGame,30000);}bindStaticEvents();});
+
+console.log('🎀TF四代模拟器v26.0动态站姐优化版已就绪✨|统一AIService·弹窗队列·存档迁移·阶段特供·舞台竞争');
+</script>
+</body>
+</html>

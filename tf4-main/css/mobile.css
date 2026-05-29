@@ -1,0 +1,355 @@
+/* === css/mobile.css — 移动端触摸 + 安全区 + NPC分页 v3 === */
+/* Mobile First: 默认样式即为移动端，PC @media (min-width:1024px) 覆盖 */
+/* 加载顺序：第6位（最后，最高优先级） */
+
+/* ============================================================
+   默认：移动端
+   ============================================================ */
+
+/* ---- 故事框 ---- */
+.story-box {
+    padding: 10px 12px;
+    font-size: 10px;
+    max-height: 40vh;           /* 移动端视口限制 */
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+}
+
+/* ---- 选项按钮 ---- */
+.opt-btn {
+    padding: 7px 9px;
+    font-size: 10px;
+}
+
+/* ---- 时间线：允许横向滚动 ---- */
+.timeline-bar {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+}
+.timeline-bar::-webkit-scrollbar { display: none; }
+
+/* 阶段标记容器：移动端不换行 */
+.phase-markers {
+    flex-wrap: nowrap;
+    min-width: max-content;
+    gap: 6px;
+}
+.phase-markers span {
+    flex-shrink: 0;
+    white-space: nowrap;
+}
+
+/* ---- AI 配置 ---- */
+.ai-config-inline {
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+    font-size: 8px;
+    padding: 5px 8px;
+    gap: 4px;
+}
+.ai-config-inline label {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    white-space: nowrap;
+}
+.ai-full-config input {
+    width: auto !important;
+    min-width: 60px;
+    font-size: 7px;
+}
+
+/* ---- 快捷操作面板 ---- */
+.quick-actions-panel {
+    padding: 5px 6px;
+    gap: 2px;
+}
+.quick-actions-panel .btn-sm {
+    font-size: 8px;
+    padding: 2px 6px;
+}
+
+/* ---- 数据面板 ---- */
+.hidden-panel {
+    padding: 6px;
+    font-size: 8px;
+    border-radius: 10px;
+    overflow-x: hidden; /* 防止内部内容溢出 */
+}
+
+/* ---- 弹窗：移动端全屏化 ---- */
+.modal-box {
+    max-width: 100%;
+    width: 96%;
+    max-height: 85vh;
+    max-height: 85dvh;
+    border-radius: var(--radius-md);
+    padding: 14px;
+}
+
+.modal-box h3 {
+    font-size: 13px;
+}
+
+/* ---- 表格：允许横向滚动 ---- */
+table {
+    display: block;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    white-space: nowrap;
+    max-width: 100%;
+}
+
+/* ============================================================
+   NPC 分页轮播系统
+   ============================================================ */
+
+/* 包装器：overflow hidden 实现单页可见 */
+.npc-grid-wrapper {
+    position: relative;
+    overflow: hidden;
+    touch-action: pan-y pinch-zoom;
+    border-radius: var(--radius-sm);
+}
+
+/* 网格改为横向滑动轨道 */
+.npc-grid-wrapper .grid {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 0;
+    margin-top: 0;
+    transition: transform 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    will-change: transform;
+}
+
+/* 每个页面是一个 2×2 网格 */
+.npc-page {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 4px;
+    flex: 0 0 100%;
+    min-width: 100%;
+    padding: 2px;
+    box-sizing: border-box;
+}
+
+/* 页面内卡片自适应 */
+.npc-page .npc-card {
+    width: auto;
+    font-size: 8px;
+    padding: 5px 6px;
+    line-height: 1.35;
+}
+.npc-page .npc-card strong {
+    font-size: 9px;
+}
+
+/* ---- 页面指示器（小圆点） ---- */
+.npc-page-dots {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 0 2px 0;
+}
+.npc-page-dots.hidden { display: none !important; }
+
+.npc-page-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--border);
+    transition: all 0.25s ease;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+.npc-page-dot.active {
+    width: 18px;
+    border-radius: 3px;
+    background: var(--pink);
+}
+
+/* ---- 页面标签 (如 "1/4") ---- */
+.npc-page-label {
+    font-size: 8px;
+    color: var(--text-light);
+    margin-left: 4px;
+    font-weight: 400;
+}
+.npc-page-label.hidden { display: none !important; }
+
+/* ---- 滑动提示箭头 ---- */
+.npc-swipe-hint {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.85);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.12);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    color: var(--text-light);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s;
+    z-index: 2;
+}
+.npc-swipe-hint--left  { left: 4px; }
+.npc-swipe-hint--right { right: 4px; }
+.npc-swipe-hint.show { opacity: 0.7; }
+
+/* ---- 移动端按钮尺寸优化 ---- */
+.btn-sm {
+    min-height: 32px;
+    padding: 3px 7px;
+}
+
+/* ---- Toast 位置适配安全区 ---- */
+#toast-container {
+    bottom: max(16px, var(--safe-bottom));
+}
+
+/* ---- 自定义输入区 ---- */
+.custom-input-box {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+.custom-input-box input {
+    width: 100%;
+    min-height: var(--touch-min);
+}
+
+/* ============================================================
+   PC 覆盖 (@media min-width: 1024px)
+   ============================================================ */
+@media (min-width: 1024px) {
+    /* 故事框：恢复 PC 尺寸 */
+    .story-box {
+        padding: var(--space-lg) 20px;
+        font-size: var(--font-lg);
+        max-height: 50vh;
+    }
+
+    /* 选项按钮 */
+    .opt-btn {
+        padding: 9px 12px;
+        font-size: 11px;
+    }
+
+    /* 时间线：禁止横向滚动 */
+    .timeline-bar {
+        overflow-x: visible;
+    }
+    .phase-markers {
+        flex-wrap: wrap;
+        min-width: auto;
+        gap: 0;
+    }
+
+    /* AI 配置：水平布局 */
+    .ai-config-inline {
+        flex-direction: row;
+        align-items: center;
+        font-size: 10px;
+        padding: 5px 10px;
+    }
+    .ai-full-config input {
+        width: auto !important;
+    }
+
+    /* 快捷操作 */
+    .quick-actions-panel {
+        padding: 6px 8px;
+        gap: 3px;
+    }
+    .quick-actions-panel .btn-sm {
+        font-size: 9px;
+        padding: 3px 8px;
+    }
+
+    /* 数据面板 */
+    .hidden-panel {
+        padding: 8px;
+        font-size: 9px;
+        border-radius: var(--radius-md);
+    }
+
+    /* 弹窗 */
+    .modal-box {
+        max-width: 500px;
+        width: 92%;
+        max-height: 80vh;
+        border-radius: var(--radius-lg);
+        padding: 20px;
+    }
+    .modal-box h3 {
+        font-size: 15px;
+    }
+
+    /* 表格 */
+    table {
+        display: table;
+        overflow-x: visible;
+        white-space: normal;
+    }
+
+    /* NPC 网格恢复标准 grid 布局 */
+    .npc-grid-wrapper {
+        overflow: visible;
+        touch-action: auto;
+    }
+    .npc-grid-wrapper .grid {
+        display: grid;
+        flex-wrap: wrap;
+        will-change: auto;
+        transition: none;
+        transform: none !important;
+    }
+    .npc-page {
+        display: contents; /* 页面在 PC 端虚拟化为透明层 */
+    }
+    .npc-page .npc-card {
+        font-size: var(--font-sm);
+        padding: 6px 7px;
+        line-height: 1.4;
+    }
+    .npc-page .npc-card strong {
+        font-size: inherit;
+    }
+    .npc-page-dots {
+        display: none !important;
+    }
+    .npc-page-label {
+        display: none !important;
+    }
+    .npc-swipe-hint {
+        display: none !important;
+    }
+
+    /* 自定义输入区：水平布局 */
+    .custom-input-box {
+        flex-direction: row;
+    }
+    .custom-input-box input {
+        flex: 1;
+    }
+}
+
+        opacity: 0;
+        transition: opacity 0.3s;
+        z-index: 2;
+    }
+    .npc-swipe-hint--left  { left: 4px; }
+    .npc-swipe-hint--right { right: 4px; }
+    .npc-swipe-hint.show { opacity: 0.7; }
+}
+

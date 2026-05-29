@@ -1,0 +1,171 @@
+/* === css/collapse.css — 可复用折叠面板系统 v3 === */
+/* Mobile First: 默认移动端折叠，PC @media (min-width:1024px) 展开 */
+
+.collapse-panel {
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-md);
+    margin-bottom: 6px;
+    /* 移除 overflow:hidden — 裁剪由 collapse-body 独立控制 */
+    overflow: visible;
+    background: var(--card-bg);
+}
+
+/* 嵌套面板缩进 */
+.collapse-panel .collapse-panel {
+    margin: 4px 0 4px 6px;
+    border-radius: var(--radius-sm);
+}
+
+.collapse-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 12px;
+    cursor: pointer;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text);
+    background: var(--gradient-panel);
+    transition: background 0.2s;
+    min-height: var(--touch-min);
+    outline: none;
+    gap: 4px;
+}
+/* header 内常驻内容区域 */
+.collapse-header-title {
+    flex-shrink: 0;
+}
+.collapse-header-extras {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex: 1;
+    min-width: 0;
+    pointer-events: auto;  /* header extras 内的按钮始终可点击 */
+}
+.collapse-header-extras > * {
+    pointer-events: auto;
+}
+.collapse-header:focus-visible {
+    box-shadow: inset 0 0 0 2px var(--pink);
+}
+.collapse-header:hover { background: var(--gradient-memory-hover); }
+.collapse-header:active { background: linear-gradient(135deg, #ffeef4, #f4efff); }
+
+.collapse-arrow {
+    display: inline-block;
+    transition: transform 0.3s ease;
+    font-size: 10px;
+    color: var(--text-light);
+    flex-shrink: 0;
+}
+.collapse-panel.open > .collapse-header .collapse-arrow { transform: rotate(180deg); }
+
+/* ---- 移动端：默认折叠 ---- */
+.collapse-body {
+    max-height: 0;
+    overflow: hidden;           /* 折叠时隐藏内容 */
+    transition: max-height 0.35s ease, padding 0.35s ease;
+    padding: 0 10px;
+}
+.collapse-panel.open > .collapse-body {
+    overflow: visible;          /* 展开后内容可点击 */
+    padding: 6px 10px;
+}
+/* 确保展开时内容不因 overflow 而不可交互 */
+.collapse-panel.open > .collapse-body * {
+    pointer-events: auto;
+}
+.collapse-panel[data-collapse-open="true"] > .collapse-body {
+    max-height: none;
+    padding: 6px 10px;
+}
+
+/* ---- 颜色变体 ---- */
+.collapse-panel.pink      > .collapse-header { border-left: 3px solid var(--pink); }
+.collapse-panel.blue      > .collapse-header { border-left: 3px solid var(--blue); }
+.collapse-panel.mint      > .collapse-header { border-left: 3px solid var(--mint); }
+.collapse-panel.lavender  > .collapse-header { border-left: 3px solid var(--lavender); }
+.collapse-panel.coral     > .collapse-header { border-left: 3px solid var(--coral); }
+
+/* ---- Badge ---- */
+.collapse-badge {
+    background: var(--pink-light);
+    color: var(--pink-dark);
+    font-size: var(--font-xs);
+    padding: 1px 6px;
+    border-radius: 10px;
+    margin-left: 6px;
+    font-weight: 600;
+}
+
+/* ---- 面板集成：.panel 直接变折叠 ---- */
+.panel[data-collapse-panel] {
+    border: 1px solid var(--border-light);
+    margin-bottom: 6px;
+    overflow: visible;           /* 不裁剪子元素 */
+}
+.panel[data-collapse-panel] > .panel__header {
+    cursor: pointer;
+    min-height: var(--touch-min);
+}
+.panel[data-collapse-panel] > .panel__body {
+    max-height: 0; overflow: hidden;
+    transition: max-height 0.35s ease, padding 0.35s ease;
+    padding: 0 10px;
+}
+.panel[data-collapse-panel].open > .panel__body {
+    overflow: visible;           /* 展开后可点击 */
+    padding: 6px 10px;
+}
+.panel[data-collapse-panel][data-collapse-open="true"] > .panel__body {
+    max-height: none;
+    padding: 6px 10px;
+}
+
+/* ============================================================
+   PC 增强 (@media min-width: 1024px)
+   ============================================================ */
+@media (min-width: 1024px) {
+    /* PC：默认展开（除非标记 pc-collapsed） */
+    .collapse-panel:not(.pc-collapsed) > .collapse-body {
+        max-height: none !important;
+        padding: 8px 12px;
+    }
+    .collapse-panel:not(.pc-collapsed) > .collapse-header {
+        cursor: default;
+    }
+    .collapse-panel:not(.pc-collapsed) > .collapse-header .collapse-arrow {
+        display: none;
+    }
+
+    /* pc-collapsed 的行为如移动端 */
+    .collapse-panel.pc-collapsed > .collapse-body {
+        max-height: 0;
+        padding: 0 12px;
+    }
+    .collapse-panel.pc-collapsed.open > .collapse-body {
+        padding: 8px 12px;
+    }
+    .collapse-panel.pc-collapsed > .collapse-header .collapse-arrow {
+        display: inline-block;
+    }
+
+    /* 面板集成 */
+    .panel[data-collapse-panel]:not(.pc-collapsed) > .panel__body {
+        max-height: none !important;
+        padding: 8px 12px;
+    }
+    .panel[data-collapse-panel]:not(.pc-collapsed) > .panel__header {
+        cursor: default;
+    }
+    .panel[data-collapse-panel].pc-collapsed > .panel__body {
+        max-height: 0;
+        padding: 0 12px;
+    }
+    .panel[data-collapse-panel].pc-collapsed.open > .panel__body {
+        padding: 8px 12px;
+    }
+}

@@ -1,0 +1,179 @@
+/* === css/layout.css — 容器 + 网格 + 弹性布局 v3 === */
+/* Mobile First: 默认单栏移动端，PC @media (min-width:1024px) 增强 */
+
+/* ============================================================
+   默认：移动端布局 (default)
+   ============================================================ */
+
+.container {
+    width: 100%;
+    max-width: 100%;           /* 移动端全宽 */
+    background: var(--card-bg);
+    border-radius: 12px;       /* 移动端更小的圆角 */
+    padding: 10px 8px;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--border-light);
+}
+
+.hidden { display: none !important; }
+
+/* ---- 网格：移动端双列 ---- */
+.grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3px;
+    margin-top: 3px;
+}
+
+.select-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3px;
+    margin-top: 5px;
+}
+
+/* ---- 顶栏：移动端压缩垂直布局 ---- */
+.top-bar {
+    display: flex;
+    flex-direction: column;    /* 垂直堆叠 */
+    gap: 3px;
+    margin-bottom: 6px;
+    padding: 5px 8px;
+    font-size: 8px;
+    background: var(--gradient-panel);
+    border-radius: 10px;
+    border: 1px solid var(--border-light);
+}
+
+/* 顶栏第一行：模式+状态 pill */
+.top-bar .pill-group {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+/* 顶栏按钮行：横向滚动 */
+.top-bar .btn-row {
+    display: flex;
+    gap: 3px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 1px;
+}
+.top-bar .btn-row::-webkit-scrollbar { display: none; }
+.top-bar .btn-row .btn-sm {
+    flex-shrink: 0;
+    white-space: nowrap;
+}
+
+.pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    background: white;
+    padding: 1px 6px;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 8px;
+    box-shadow: var(--shadow-sm);
+    white-space: nowrap;
+}
+
+.dot-pink {
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: var(--pink);
+}
+.dot-blue {
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: var(--blue);
+    animation: pulse 2s infinite;
+}
+
+/* ---- 交互区：单列 ---- */
+.interactive-zone {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-bottom: 6px;
+}
+
+.options-section-label {
+    font-size: 8px;
+    color: var(--lavender-dark);
+    padding: 3px 0 1px 3px;
+    font-weight: 700;
+}
+
+/* ---- 独立滚动区域 ---- */
+.scroll-x {
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+.scroll-x::-webkit-scrollbar { display: none; }
+
+.scroll-y {
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+}
+
+/* ============================================================
+   PC 增强 (@media min-width: 1024px)
+   ============================================================ */
+@media (min-width: 1024px) {
+    .container {
+        max-width: 980px;
+        border-radius: var(--radius-lg);
+        padding: 20px 24px;
+        box-shadow: var(--shadow-lg);
+    }
+
+    /* 网格：多列 auto-fill */
+    .grid {
+        grid-template-columns: repeat(auto-fill, minmax(125px, 1fr));
+        gap: 4px;
+    }
+
+    .select-list {
+        grid-template-columns: repeat(auto-fill, minmax(85px, 1fr));
+    }
+
+    /* 顶栏：水平布局 */
+    .top-bar {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 4px;
+        padding: 6px 10px;
+        font-size: 10px;
+        border-radius: var(--radius-md);
+    }
+
+    .top-bar .pill-group {
+        flex-direction: row;
+    }
+
+    .top-bar .btn-row {
+        overflow-x: visible;
+    }
+
+    .pill {
+        padding: 2px 8px;
+        border-radius: 14px;
+        font-size: 9px;
+    }
+
+    .interactive-zone {
+        margin-bottom: 8px;
+    }
+}
