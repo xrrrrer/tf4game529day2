@@ -1,0 +1,4 @@
+[build]
+  base    = "tf4-main"
+  command = "npm install && npm run build"
+  publish = "dist"
